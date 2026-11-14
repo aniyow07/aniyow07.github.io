@@ -188,14 +188,106 @@ main { position: relative; z-index: 2; }
 }
 .sec[data-side='left'] .col { margin-left: auto; margin-right: clamp(0rem, 3vw, 3rem); }
 
-/* Hero */
+/* Hero: taller than the screen, with its content pinned, so there is room
+   to scroll the ball down the slope. */
 
 .hero {
-  align-items: stretch;
-  grid-template-rows: 1fr auto;
-  padding-top: 5.5rem;
-  padding-bottom: clamp(2rem, 6vh, 4rem);
+  display: block;
+  min-height: 185svh;
+  padding: 0;
 }
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 5.5rem var(--gut) clamp(2rem, 6vh, 4rem);
+}
+.nl { display: inline-block; }
+.cue {
+  position: absolute;
+  right: var(--gut);
+  bottom: clamp(2rem, 6vh, 4rem);
+  font-size: 0.9rem;
+  color: var(--dim);
+  opacity: 0;
+  transition: opacity 0.9s ease 1.6s;
+}
+.ready .cue { opacity: 1; }
+.ready.past-hero .cue { opacity: 0; transition-delay: 0s; }
+
+/* Project sections on wide screens: the text stays pinned while the
+   particles reform around the project's floating screen. */
+
+.sec.staged {
+  display: block;
+  min-height: 215svh;
+  padding: 0;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: 5.5rem var(--gut) 4rem;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Headings that assemble letter by letter when their section arrives. */
+
+.word { display: inline-block; white-space: nowrap; }
+.ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.5);
+  filter: blur(8px);
+  transition: opacity 0.7s ease, transform 1s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
+  transition-delay: calc(var(--i) * 32ms);
+}
+.in .ch { opacity: 1; transform: none; filter: none; }
+
+/* Pointer glow and the sound switch */
+
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  box-shadow:
+    0 0 22px 2px color-mix(in srgb, var(--accent) 45%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.cursor.on { opacity: 0.85; }
+.sound {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.sound:hover { color: var(--ink); }
+.sound[aria-pressed='true'] { color: var(--accent); }
+
 .name {
   align-self: start;
   font: 800 clamp(4.6rem, 17.5vw, 16.5rem) / 0.8 var(--display);
@@ -429,7 +521,9 @@ main { position: relative; z-index: 2; }
   .sec[data-side='left'] .col { margin: 0; }
   .contact .col { padding-bottom: 3rem; }
   .bar nav a:not(.bar-resume):nth-child(2) { display: none; }
-  .hero { padding-top: 5rem; }
+  .hero-pin { padding-top: 5rem; }
+  .cue { display: none; }
+  .sound { display: none; }
   .facts { gap: 0.9rem; }
 }
 
@@ -441,5 +535,5 @@ main { position: relative; z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
   :root { transition: none; }
-  .ln > span, .hero-foot { transition: none; transform: none; opacity: 1; }
+  .ln > span, .hero-foot, .ch { transition: none; transform: none; opacity: 1; filter: none; }
 }
