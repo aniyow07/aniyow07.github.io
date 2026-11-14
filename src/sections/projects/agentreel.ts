@@ -1,29 +1,52 @@
 import { defineProject } from '../project';
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../../shapes/core';
 
-// Seven agents on a reel; the hand-off travels round the ring
+// A strip of film unspooling in a spiral. Seven of its frames are lit, one
+// per agent, and light runs along the strip from the first to the last.
 
 const reel: Gen = (n, rnd, put) => {
-  const R = 1.5;
-  const nNodes = Math.floor(n * 0.6);
-  for (let i = 0; i < nNodes; i++) {
-    const k = Math.floor(rnd() * 7);
-    const a = Math.PI / 2 - (k / 7) * TAU;
-    const [sx, sy, sz] = onSphere(rnd, 0.24);
-    put(Math.cos(a) * R + sx, Math.sin(a) * R + sy, sz, (k / 6) * 0.5, FLOW, k / 7);
+  const TURNS = 2.2, R = 1.25, HEIGHT = 3.0, WIDTH = 0.58, FRAMES = 28;
+  const agents = new Map([2, 6, 10, 14, 18, 22, 26].map((frame, k) => [frame, k]));
+  // A point on the strip: u runs along its length (0..1), v across it (-0.5..0.5).
+  const at = (u: number, v: number): [number, number, number] => {
+    const a = u * TAU * TURNS;
+    return [Math.cos(a) * R, (u - 0.5) * HEIGHT + v * WIDTH, Math.sin(a) * R];
+  };
+  const wave = (u: number) => u * 2; // two pulses of light on the strip at a time
+  const place = (u: number, v: number, tone: number, jitter = 0.008) => {
+    const [x, y, z] = at(u, v);
+    put(x + (rnd() - 0.5) * jitter, y + (rnd() - 0.5) * jitter, z + (rnd() - 0.5) * jitter, tone, FLOW, wave(u));
+  };
+
+  // The two long edges.
+  const nEdge = Math.floor(n * 0.14);
+  for (let i = 0; i < nEdge; i++) place(rnd(), rnd() < 0.5 ? -0.5 : 0.5, NEUTRAL);
+
+  // Sprocket holes: four short dashes beside every frame, on both sides.
+  const nHoles = Math.floor(n * 0.14);
+  for (let i = 0; i < nHoles; i++) {
+    const hole = Math.floor(rnd() * FRAMES * 4);
+    place((hole + 0.3 + rnd() * 0.4) / (FRAMES * 4), (rnd() < 0.5 ? -1 : 1) * (0.4 + rnd() * 0.035), 0.15);
   }
-  const nRing = Math.floor(n * 0.14);
-  for (let i = 0; i < nRing; i++) {
-    const u = rnd();
-    const a = Math.PI / 2 - u * TAU;
-    const w = (rnd() - 0.5) * 0.03;
-    put(Math.cos(a) * (R + w), Math.sin(a) * (R + w), (rnd() - 0.5) * 0.03, NEUTRAL, FLOW, u);
+
+  // The seven lit frames, filled in, shading from the first colour to the second.
+  const nLit = Math.floor(n * 0.4);
+  const lit = [...agents.keys()];
+  for (let i = 0; i < nLit; i++) {
+    const frame = lit[Math.floor(rnd() * lit.length)];
+    place((frame + 0.1 + rnd() * 0.8) / FRAMES, (rnd() - 0.5) * 0.6, agents.get(frame)! / 6);
   }
-  const A = [-0.36, 0.52], B = [-0.36, -0.52], C = [0.6, 0];
+
+  // Every other frame is just an outline.
   for (;;) {
-    let u = rnd(), v = rnd();
-    if (u + v > 1) { u = 1 - u; v = 1 - v; }
-    put(A[0] + (B[0] - A[0]) * u + (C[0] - A[0]) * v, A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * v, (rnd() - 0.5) * 0.12, 1);
+    const frame = Math.floor(rnd() * FRAMES);
+    if (!agents.has(frame)) {
+      const t = rnd();
+      const side = Math.floor(rnd() * 4);
+      const fu = side === 0 ? 0.1 : side === 1 ? 0.9 : 0.1 + t * 0.8;
+      const v = side < 2 ? (t - 0.5) * 0.6 : side === 2 ? -0.3 : 0.3;
+      place((frame + fu) / FRAMES, v, 0.5);
+    }
     if (full()) break;
   }
 };
@@ -58,6 +81,6 @@ export default defineProject({
     ratio: '540 / 960',
     portrait: true,
   },
-  look: { bg: '#2c0b1f', c1: '#ff5d7a', c2: '#ffc46b', sway: 0.4 },
-  shape: { gen: reel, tiltX: -0.15 },
+  look: { bg: '#2c0b1f', c1: '#ff5d7a', c2: '#ffc46b', sway: 0.6 },
+  shape: { gen: reel, tiltX: 0.22, tiltZ: -0.28 },
 });
