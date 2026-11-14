@@ -9,9 +9,7 @@ import { esc, ext } from './sections/markup';
 import { buildStages } from './stages';
 import { createScene } from './scene';
 import { makeScreens } from './ui/screens';
-import { initCursor } from './ui/cursor';
 import { initName } from './ui/name';
-import { initSound, whoosh } from './ui/sound';
 
 // ---- What this device gets -------------------------------------------------
 
@@ -38,10 +36,9 @@ const firstProject = sections.find((s) => s.project);
 document.getElementById('bar')!.innerHTML = `
   <a class="bar-name" href="#${sections[0].id}">${esc(site.name)}</a>
   <nav aria-label="Main">
-    ${firstProject ? `<a href="#${firstProject.id}">Work</a>` : ''}
     <a href="#open-source">Open source</a>
+    ${firstProject ? `<a href="#${firstProject.id}">Work</a>` : ''}
     <a href="#contact">Contact</a>
-    <button class="sound" type="button" aria-pressed="false">Sound off</button>
     <a class="bar-resume" href="${site.links.resume}" ${ext}>Resume</a>
   </nav>`;
 
@@ -90,7 +87,6 @@ const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-colo
 let active = -1;
 function setActive(i: number) {
   if (i === active) return;
-  if (active >= 0) whoosh(i);
   active = i;
   const look = sections[i].look;
   root.style.setProperty('--bg', look.bg);
@@ -165,11 +161,7 @@ start();
 
 // ---- Extras ----------------------------------------------------------------
 
-initSound(document.querySelector<HTMLButtonElement>('.sound')!);
-if (fine && !reduced) {
-  initCursor();
-  initName();
-}
+if (fine && !reduced) initName();
 
 // Clips in the page itself (phones, reduced motion) play only while on screen.
 if (!reduced) {

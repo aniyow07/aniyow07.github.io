@@ -39,10 +39,10 @@ export function buildStages(sections: SectionDef[], rich: boolean): RunStage[] {
     out.push({ ...base, id: sec.id, shape: sec.shape, sway: sec.look.sway });
     if (!rich || !sec.project) return;
     const r = mediaRatio(sec.project);
-    let w = r >= 1 ? 3.5 : 3.2 * r;
+    let w = r >= 1 ? 4.0 : 3.3 * r;
     let h = w / r;
-    if (h > 2.5 && r >= 1) { h = 2.5; w = h * r; }
-    out.push({ ...base, id: `${sec.id}-screen`, shape: { gen: frame(w, h) }, sway: 0.16, screen: { w, h, project: sec.project } });
+    if (h > 2.8 && r >= 1) { h = 2.8; w = h * r; }
+    out.push({ ...base, id: `${sec.id}-screen`, shape: { gen: frame(w, h) }, sway: 0.05, screen: { w, h, project: sec.project } });
   });
   return out;
 }

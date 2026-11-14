@@ -282,7 +282,10 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
   }
 
   const count = light ? 20000 : 64000;
-  const dprCap = light ? 1.75 : 1.5;
+  // The canvas is as sharp as the display allows, so clips stay crisp; the
+  // glowing particles are processed at a lower resolution, where it is not noticed.
+  const dprCap = light ? 1.75 : 2.5;
+  const fxCap = light ? 1.75 : 1.5;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
@@ -299,8 +302,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
   const view = stages.map((st, i) => {
     const sign = st.side === 'right' ? -1 : st.side === 'left' ? 1 : 0;
     return {
-      az: sign * (st.screen ? -0.14 : 0.24) + (st.side === 'center' ? 0.1 * Math.sin(i * 2.1) : 0),
-      el: 0.1 * Math.sin(i * 1.3 + 0.5) + (st.screen ? 0.03 : 0),
+      az: sign * (st.screen ? -0.04 : 0.24) + (st.side === 'center' ? 0.1 * Math.sin(i * 2.1) : 0),
+      el: (0.1 * Math.sin(i * 1.3 + 0.5)) * (st.screen ? 0.2 : 1),
     };
   });
 
@@ -399,7 +402,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     const size = stages[i].screen!;
     const tex = el instanceof HTMLVideoElement ? new THREE.VideoTexture(el) : new THREE.CanvasTexture(el);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
     const mat = new THREE.MeshBasicMaterial({ map: tex, alphaMap: roundedMask(size.w, size.h), transparent: true, opacity: 0, depthTest: false, toneMapped: false });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size.w, size.h), mat);
     mesh.visible = false;
@@ -411,7 +416,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = light ? null : new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.7, 0.32);
+  const bloom = light ? null : new UnrealBloomPass(new THREE.Vector2(1, 1), 0.15, 0.5, 0.55);
   if (bloom) composer.addPass(bloom);
   const finalPass = new ShaderPass(FinalShader);
   composer.addPass(finalPass);
@@ -445,7 +450,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     }
     const s = Math.min(1.08, (viewW * 0.5) / 4.4, viewH / 4.6);
     if (side === 'center') return out.set(viewW * 0.16, -viewH * 0.06, s * 1.12);
-    return out.set((side === 'right' ? 1 : -1) * viewW * 0.24, 0, stages[i].screen ? s * 0.95 : s);
+    return out.set((side === 'right' ? 1 : -1) * viewW * 0.24, 0, s);
   };
 
   function resize() {
@@ -455,14 +460,15 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     const dpr = Math.min(window.devicePixelRatio, dprCap);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr);
+    const fxDpr = Math.min(dpr, fxCap);
+    composer.setPixelRatio(fxDpr);
     composer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     viewH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * DIST;
     viewW = viewH * camera.aspect;
     portrait = camera.aspect < 0.9;
-    uniforms.uPx.value = ((h * dpr) / viewH) * DIST;
+    uniforms.uPx.value = ((h * fxDpr) / viewH) * DIST;
   }
   resize();
 
@@ -530,8 +536,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     spin += (THREE.MathUtils.clamp(velocity * 0.00035, -0.5, 0.5) - spin) * k;
     tiltX += (-pointer.y * 0.16 * pointerActive - tiltX) * k;
     tiltY += (pointer.x * 0.28 * pointerActive - tiltY) * k;
-    rig.rotation.y = (reduced ? 0 : Math.sin(time * 0.22) * sway) + tiltY + spin;
-    rig.rotation.x = tiltX + (reduced ? 0 : Math.sin(time * 0.17) * 0.05);
+    // While a screen is up the rig holds nearly still, so the clip reads clearly.
+    const framed = (stages[i].screen ? 1 - m : 0) + (stages[i + 1].screen ? m : 0);
+    const loose = 1 - 0.8 * framed;
+    rig.rotation.y = (reduced ? 0 : Math.sin(time * 0.22) * sway) + (tiltY + spin) * loose;
+    rig.rotation.x = (tiltX + (reduced ? 0 : Math.sin(time * 0.17) * 0.05)) * loose;
 
     // Camera: each stage has its own angle; between stages it pulls back and
     // swings round, and fast scrolling pushes it a little further out.
@@ -554,8 +563,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
 
     // Fewer points on phones, so each one is brighter there.
     // Screen stages are dimmer still, so the frame does not outshine the clip.
-    const framed = (stages[i].screen ? 1 - m : 0) + (stages[i + 1].screen ? m : 0);
-    const opacity = (light ? 0.62 : 0.36) * (1 - 0.45 * framed) * (1 - dim);
+    const opacity = (light ? 0.62 : 0.36) * (1 - 0.6 * framed) * (1 - dim);
     uniforms.uOpacity.value += (opacity - uniforms.uOpacity.value) * k;
     glowUniforms.uOpacity.value = 0.12 * (1 - dim * 0.6);
     dustUniforms.uOpacity.value = 0.55 * (1 - dim * 0.5);
@@ -569,7 +577,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
       const o = THREE.MathUtils.smoothstep(near, 0.55, 0.95);
       sc2.mat.opacity = o;
       sc2.mesh.visible = o > 0.01;
-      sc2.mesh.scale.setScalar(0.9 + 0.1 * o);
+      sc2.mesh.scale.setScalar(0.94 + 0.06 * o);
       if (sc2.el instanceof HTMLVideoElement) {
         if (near > 0.3 && sc2.el.paused) sc2.el.play().catch(() => {});
         else if (near <= 0.05 && !sc2.el.paused) sc2.el.pause();

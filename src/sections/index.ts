@@ -21,6 +21,7 @@ import contact from './contact';
 export const sections: SectionDef[] = [
   hero,
   about,
+  openSource,
   archon,
   agentreel,
   winsearch,
@@ -29,6 +30,5 @@ export const sections: SectionDef[] = [
   compressivevision,
   icebreaker,
   prime,
-  openSource,
   contact,
 ];
