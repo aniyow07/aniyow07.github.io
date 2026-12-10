@@ -3,6 +3,7 @@ import '@fontsource-variable/instrument-sans/wght.css';
 import 'lenis/dist/lenis.css';
 import './style.css';
 import Lenis from 'lenis';
+import { useScroller } from './ui/scroll';
 import { site } from './site';
 import { sections } from './sections';
 import { esc, ext } from './sections/markup';
@@ -52,6 +53,7 @@ for (const s of sections) s.mount?.();
 // ---- Scroll ----------------------------------------------------------------
 
 const lenis = fine && !reduced ? new Lenis({ autoRaf: false, anchors: true, lerp: 0.11 }) : null;
+useScroller(lenis);
 
 const stages = buildStages(sections, rich);
 const sectionEls = sections.map((s) => document.getElementById(s.id)!);

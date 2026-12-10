@@ -106,7 +106,6 @@ const section: SectionDef = {
           <div class="links">${contactLinks()}</div>
           ${solarLink()}
         </div>
-        <p class="cue" aria-hidden="true">Scroll to roll the ball downhill</p>
       </div>
     </section>`;
   },

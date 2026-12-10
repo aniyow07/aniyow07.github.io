@@ -10,6 +10,7 @@ import hero from './hero';
 import about from './about';
 import archon from './projects/archon';
 import agentreel from './projects/agentreel';
+import sinter from './projects/sinter';
 import winsearch from './projects/winsearch';
 import morphe from './projects/morphe';
 import halo from './projects/halo';
@@ -24,6 +25,7 @@ export const sections: SectionDef[] = [
   about,
   openSource,
   archon,
+  sinter,
   agentreel,
   winsearch,
   morphe,

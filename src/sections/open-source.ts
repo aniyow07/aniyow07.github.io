@@ -1,6 +1,7 @@
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
 import snapshot from '../contributions.json';
 import { SEARCH_URL, group, parseSearch, rank, repoUrl, signature, type PR, type RepoGroup } from '../oss/core';
+import { initToggle } from '../oss/toggle';
 import { esc, ext, heading } from './markup';
 import type { SectionDef } from './types';
 
@@ -84,10 +85,11 @@ function list(groups: RepoGroup[], showAll = false) {
     </p>
     ${groups.slice(0, TOP).map(repo).join('')}
     ${rest.length
-      ? `<details class="oss-more"${showAll ? ' open' : ''}>
-          <summary><span class="more-closed">See all ${groups.length} projects</span><span class="more-open">Show fewer</span></summary>
-          ${rest.map(repo).join('')}
-        </details>`
+      ? `<div class="oss-rest" id="oss-rest"${showAll ? '' : ' hidden'}>${rest.map(repo).join('')}</div>
+        <button class="oss-toggle" type="button" aria-expanded="${showAll}" aria-controls="oss-rest">
+          <span class="more-closed">See all ${groups.length} projects</span><span class="more-open">Show fewer</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>`
       : ''}`;
 }
 
@@ -127,7 +129,7 @@ async function refresh() {
     if (signature(groups) === signature(built)) return;
     // Keep the "see all" toggle as the visitor left it.
     const el = document.getElementById('oss-list')!;
-    el.innerHTML = list(groups, !!el.querySelector('.oss-more[open]'));
+    el.innerHTML = list(groups, el.querySelector('.oss-toggle')?.getAttribute('aria-expanded') === 'true');
   } catch {
     // Keep the built list.
   }
@@ -145,6 +147,9 @@ const section: SectionDef = {
       <div id="oss-list">${list(built)}</div>
     </div>
   </section>`,
-  mount: refresh,
+  mount: () => {
+    initToggle(document.getElementById('oss-list')!);
+    refresh();
+  },
 };
 export default section;

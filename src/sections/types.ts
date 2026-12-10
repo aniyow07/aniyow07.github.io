@@ -28,6 +28,8 @@ export interface Project {
   result: string;
   tags: string[];
   repo: string;
+  /** Text for the link button. Left out, it reads "View on GitHub". */
+  linkLabel?: string;
   media: Media;
 }
 

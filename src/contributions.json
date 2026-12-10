@@ -2,7 +2,7 @@
   {
     "repo": "usestrix/strix",
     "url": "https://github.com/usestrix/strix",
-    "stars": 79812,
+    "stars": 79834,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -17,7 +17,7 @@
   {
     "repo": "pandas-dev/pandas",
     "url": "https://github.com/pandas-dev/pandas",
-    "stars": 50817,
+    "stars": 50819,
     "merged": 2,
     "open": 2,
     "prs": [
@@ -48,9 +48,39 @@
     ]
   },
   {
+    "repo": "bevyengine/bevy",
+    "url": "https://github.com/bevyengine/bevy",
+    "stars": 50339,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "Show enum name for system sets in ambiguity reports",
+        "url": "https://github.com/bevyengine/bevy/pull/26515",
+        "state": "merged",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "repo": "numpy/numpy",
+    "url": "https://github.com/numpy/numpy",
+    "stars": 33695,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "BUG: fix crash in loadtxt with subarray dtype",
+        "url": "https://github.com/numpy/numpy/pull/33307",
+        "state": "merged",
+        "date": "2026-11-12"
+      }
+    ]
+  },
+  {
     "repo": "google/elephant-goldfish-model",
     "url": "https://github.com/google/elephant-goldfish-model",
-    "stars": 26462,
+    "stars": 26489,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -65,7 +95,7 @@
   {
     "repo": "anefzaoui/misterdownloadmanager",
     "url": "https://github.com/anefzaoui/misterdownloadmanager",
-    "stars": 23091,
+    "stars": 23141,
     "merged": 2,
     "open": 0,
     "prs": [
@@ -101,7 +131,7 @@
   {
     "repo": "anefzaoui/egui",
     "url": "https://github.com/anefzaoui/egui",
-    "stars": 0,
+    "stars": 2,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -114,54 +144,9 @@
     ]
   },
   {
-    "repo": "bevyengine/bevy",
-    "url": "https://github.com/bevyengine/bevy",
-    "stars": 0,
-    "merged": 1,
-    "open": 0,
-    "prs": [
-      {
-        "title": "Show enum name for system sets in ambiguity reports",
-        "url": "https://github.com/bevyengine/bevy/pull/26515",
-        "state": "merged",
-        "date": "2026-11-18"
-      }
-    ]
-  },
-  {
-    "repo": "numpy/numpy",
-    "url": "https://github.com/numpy/numpy",
-    "stars": 0,
-    "merged": 1,
-    "open": 0,
-    "prs": [
-      {
-        "title": "BUG: fix crash in loadtxt with subarray dtype",
-        "url": "https://github.com/numpy/numpy/pull/33307",
-        "state": "merged",
-        "date": "2026-11-12"
-      }
-    ]
-  },
-  {
-    "repo": "localsend/localsend",
-    "url": "https://github.com/localsend/localsend",
-    "stars": 103107,
-    "merged": 0,
-    "open": 1,
-    "prs": [
-      {
-        "title": "fix(windows): hand \"Send to\" files to a slow running instance",
-        "url": "https://github.com/localsend/localsend/pull/3660",
-        "state": "open",
-        "date": "2026-10-31"
-      }
-    ]
-  },
-  {
     "repo": "NousResearch/hermes-agent",
     "url": "https://github.com/NousResearch/hermes-agent",
-    "stars": 0,
+    "stars": 269800,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -174,24 +159,9 @@
     ]
   },
   {
-    "repo": "ente/ente",
-    "url": "https://github.com/ente/ente",
-    "stars": 0,
-    "merged": 0,
-    "open": 1,
-    "prs": [
-      {
-        "title": "[web][photos] Fix desktop export nesting a second Ente Photos folder",
-        "url": "https://github.com/ente/ente/pull/15341",
-        "state": "open",
-        "date": "2026-12-08"
-      }
-    ]
-  },
-  {
     "repo": "pytorch/pytorch",
     "url": "https://github.com/pytorch/pytorch",
-    "stars": 0,
+    "stars": 105982,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -200,6 +170,36 @@
         "url": "https://github.com/pytorch/pytorch/pull/208454",
         "state": "open",
         "date": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "repo": "localsend/localsend",
+    "url": "https://github.com/localsend/localsend",
+    "stars": 103139,
+    "merged": 0,
+    "open": 1,
+    "prs": [
+      {
+        "title": "fix(windows): hand \"Send to\" files to a slow running instance",
+        "url": "https://github.com/localsend/localsend/pull/3660",
+        "state": "open",
+        "date": "2026-10-31"
+      }
+    ]
+  },
+  {
+    "repo": "ente/ente",
+    "url": "https://github.com/ente/ente",
+    "stars": 30973,
+    "merged": 0,
+    "open": 1,
+    "prs": [
+      {
+        "title": "[web][photos] Fix desktop export nesting a second Ente Photos folder",
+        "url": "https://github.com/ente/ente/pull/15341",
+        "state": "open",
+        "date": "2026-12-08"
       }
     ]
   }

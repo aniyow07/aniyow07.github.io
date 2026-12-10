@@ -205,17 +205,6 @@ main { position: relative; z-index: 2; }
   padding: 5.5rem var(--gut) clamp(2rem, 6vh, 4rem);
 }
 .nl { display: inline-block; }
-.cue {
-  position: absolute;
-  right: var(--gut);
-  bottom: clamp(2rem, 6vh, 4rem);
-  font-size: 0.9rem;
-  color: var(--dim);
-  opacity: 0;
-  transition: opacity 0.9s ease 1.6s;
-}
-.ready .cue { opacity: 1; }
-.ready.past-hero .cue { opacity: 0; transition-delay: 0s; }
 
 /* Project sections on wide screens: the text stays pinned while the
    particles reform around the project's floating screen. */
@@ -436,20 +425,26 @@ main { position: relative; z-index: 2; }
 .oss-counts { display: flex; gap: 1.4rem; margin: 1.5rem 0 0.4rem; font-weight: 500; }
 .oss-counts span { display: inline-flex; align-items: center; gap: 0.45rem; }
 .pr-icon { flex: none; fill: currentColor; }
-.oss-more { margin-top: 1.2rem; }
-.oss-more summary {
+.oss-toggle {
   display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
   padding: 0.55rem 1rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  cursor: pointer;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: 500;
-  list-style: none;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
 }
-.oss-more summary::-webkit-details-marker { display: none; }
-.oss-more summary:hover { border-color: var(--accent); color: var(--accent); }
-.oss-more .more-open, .oss-more[open] .more-closed { display: none; }
-.oss-more[open] .more-open { display: inline; }
+.oss-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.oss-toggle svg { transition: transform 0.35s ease; }
+.oss-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.oss-toggle .more-open, .oss-toggle[aria-expanded='true'] .more-closed { display: none; }
+.oss-toggle[aria-expanded='true'] .more-open { display: inline; }
 
 .pr-icon.merged { color: #b69cff; }
 .pr-icon.open { color: #56d364; }
@@ -514,7 +509,6 @@ main { position: relative; z-index: 2; }
   .contact .col { padding-bottom: 3rem; }
   .bar nav a[href='#open-source'], .bar nav .bar-solar { display: none; }
   .hero-pin { padding-top: 5rem; }
-  .cue { display: none; }
   .facts { gap: 0.9rem; }
 }
 

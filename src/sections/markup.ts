@@ -87,7 +87,7 @@ export function projectSection(p: Project, ctx: RenderContext) {
         <p>${esc(p.result)}</p>
       </details>
       <div class="actions">
-        <a class="btn" href="${p.repo}" ${ext}>View on GitHub</a>
+        <a class="btn" href="${p.repo}" ${ext}>${esc(p.linkLabel ?? 'View on GitHub')}</a>
         <span class="tags">${p.tags.map(esc).join(', ')}</span>
       </div>
     </article>`;
