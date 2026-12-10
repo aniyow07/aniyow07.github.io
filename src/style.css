@@ -118,6 +118,8 @@ main { position: relative; z-index: 2; }
 .past-hero .bar-name { opacity: 1; }
 .bar nav { display: flex; align-items: center; gap: clamp(0.9rem, 2.2vw, 1.9rem); font-size: 0.95rem; white-space: nowrap; }
 .bar nav a { color: var(--soft); transition: color 0.2s; }
+/* A taller tap area for the text links, without moving them. */
+.bar nav a:not(.bar-resume) { padding-block: 0.8rem; margin-block: -0.8rem; }
 .bar nav a:hover { color: var(--ink); }
 .bar nav .bar-resume {
   padding: 0.42rem 0.95rem;

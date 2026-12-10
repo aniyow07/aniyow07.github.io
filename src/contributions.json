@@ -2,7 +2,7 @@
   {
     "repo": "usestrix/strix",
     "url": "https://github.com/usestrix/strix",
-    "stars": 79834,
+    "stars": 79839,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -48,21 +48,6 @@
     ]
   },
   {
-    "repo": "bevyengine/bevy",
-    "url": "https://github.com/bevyengine/bevy",
-    "stars": 50339,
-    "merged": 1,
-    "open": 0,
-    "prs": [
-      {
-        "title": "Show enum name for system sets in ambiguity reports",
-        "url": "https://github.com/bevyengine/bevy/pull/26515",
-        "state": "merged",
-        "date": "2026-11-18"
-      }
-    ]
-  },
-  {
     "repo": "numpy/numpy",
     "url": "https://github.com/numpy/numpy",
     "stars": 33695,
@@ -78,9 +63,39 @@
     ]
   },
   {
+    "repo": "statsmodels/statsmodels",
+    "url": "https://github.com/statsmodels/statsmodels",
+    "stars": 11797,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "BUG: Fix HC2/HC3 covariance with leverage-one observations",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10699",
+        "state": "merged",
+        "date": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "repo": "bevyengine/bevy",
+    "url": "https://github.com/bevyengine/bevy",
+    "stars": 50340,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "Show enum name for system sets in ambiguity reports",
+        "url": "https://github.com/bevyengine/bevy/pull/26515",
+        "state": "merged",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
     "repo": "google/elephant-goldfish-model",
     "url": "https://github.com/google/elephant-goldfish-model",
-    "stars": 26489,
+    "stars": 26500,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -95,7 +110,7 @@
   {
     "repo": "anefzaoui/misterdownloadmanager",
     "url": "https://github.com/anefzaoui/misterdownloadmanager",
-    "stars": 23141,
+    "stars": 23160,
     "merged": 2,
     "open": 0,
     "prs": [
@@ -110,21 +125,6 @@
         "url": "https://github.com/anefzaoui/misterdownloadmanager/pull/436",
         "state": "merged",
         "date": "2026-11-09"
-      }
-    ]
-  },
-  {
-    "repo": "statsmodels/statsmodels",
-    "url": "https://github.com/statsmodels/statsmodels",
-    "stars": 11797,
-    "merged": 1,
-    "open": 0,
-    "prs": [
-      {
-        "title": "BUG: Fix HC2/HC3 covariance with leverage-one observations",
-        "url": "https://github.com/statsmodels/statsmodels/pull/10699",
-        "state": "merged",
-        "date": "2026-12-05"
       }
     ]
   },
@@ -146,7 +146,7 @@
   {
     "repo": "NousResearch/hermes-agent",
     "url": "https://github.com/NousResearch/hermes-agent",
-    "stars": 269800,
+    "stars": 269814,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -161,7 +161,7 @@
   {
     "repo": "pytorch/pytorch",
     "url": "https://github.com/pytorch/pytorch",
-    "stars": 105982,
+    "stars": 105981,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -176,7 +176,7 @@
   {
     "repo": "localsend/localsend",
     "url": "https://github.com/localsend/localsend",
-    "stars": 103139,
+    "stars": 103153,
     "merged": 0,
     "open": 1,
     "prs": [

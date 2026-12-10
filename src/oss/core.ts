@@ -50,9 +50,23 @@ export function group(prs: RepoPR[]): RepoGroup[] {
   return groups;
 }
 
-// Repos with merged PRs come first, each part ranked by stars.
+// ML and AI repos, shown ahead of the rest so the top of the list matches the
+// site's focus. Add a repo here to move it up.
+const ML_REPOS = new Set([
+  'usestrix/strix',
+  'pandas-dev/pandas',
+  'numpy/numpy',
+  'statsmodels/statsmodels',
+  'pytorch/pytorch',
+  'NousResearch/hermes-agent',
+]);
+const isML = (g: RepoGroup) => Number(ML_REPOS.has(g.repo));
+
+// Repos with merged PRs come first; within each part ML repos lead, then by stars.
 export function rank(groups: RepoGroup[]): RepoGroup[] {
-  return groups.sort((a, b) => Number(b.merged > 0) - Number(a.merged > 0) || b.stars - a.stars);
+  return groups.sort(
+    (a, b) => Number(b.merged > 0) - Number(a.merged > 0) || isML(b) - isML(a) || b.stars - a.stars,
+  );
 }
 
 // What the visitor would see; used to skip re-rendering when nothing changed.

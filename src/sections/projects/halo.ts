@@ -96,7 +96,7 @@ export default defineProject({
     'The selection goes to Gemini and the answer streams back as it is written.',
     'You can ask follow-up questions about the same selection.',
   ],
-  result: 'The first phase works end to end. The clip shows it explaining a class in a code editor.',
+  result: 'Verified end to end on Linux, with Windows builds in progress. The clip shows it explaining a class in a code editor.',
   tags: ['Rust', 'Tauri', 'React', 'Gemini'],
   repo: 'https://github.com/aniyow07/Halo',
   media: {
