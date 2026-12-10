@@ -436,6 +436,21 @@ main { position: relative; z-index: 2; }
 .oss-counts { display: flex; gap: 1.4rem; margin: 1.5rem 0 0.4rem; font-weight: 500; }
 .oss-counts span { display: inline-flex; align-items: center; gap: 0.45rem; }
 .pr-icon { flex: none; fill: currentColor; }
+.oss-more { margin-top: 1.2rem; }
+.oss-more summary {
+  display: inline-flex;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+.oss-more summary::-webkit-details-marker { display: none; }
+.oss-more summary:hover { border-color: var(--accent); color: var(--accent); }
+.oss-more .more-open, .oss-more[open] .more-closed { display: none; }
+.oss-more[open] .more-open { display: inline; }
+
 .pr-icon.merged { color: #b69cff; }
 .pr-icon.open { color: #56d364; }
 .repo { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
@@ -472,6 +487,14 @@ main { position: relative; z-index: 2; }
   overflow-wrap: anywhere;
 }
 .mail:hover { color: var(--accent); }
+.solar {
+  display: inline-block;
+  margin-top: 1.1rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-underline-offset: 4px;
+}
+.solar:hover { color: var(--ink); }
 .fine { margin-top: 3rem; font-size: 0.85rem; color: var(--dim); }
 
 /* ---- Tall, narrow screens: the shape sits above, text scrolls over it ---- */
@@ -489,7 +512,7 @@ main { position: relative; z-index: 2; }
   }
   .sec[data-side='left'] .col { margin: 0; }
   .contact .col { padding-bottom: 3rem; }
-  .bar nav a[href='#open-source'] { display: none; }
+  .bar nav a[href='#open-source'], .bar nav .bar-solar { display: none; }
   .hero-pin { padding-top: 5rem; }
   .cue { display: none; }
   .facts { gap: 0.9rem; }

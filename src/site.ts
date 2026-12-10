@@ -13,5 +13,7 @@ export const site = {
     linkedin: 'https://www.linkedin.com/in/anirudh07/',
     email: 'anirudhsai2005@gmail.com',
     resume: './resume.pdf',
+    // The gamified version of this portfolio: projects as planets.
+    solarSystem: 'https://aniyow07.github.io/portfolio-v3/',
   },
 };

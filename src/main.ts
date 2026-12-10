@@ -38,6 +38,7 @@ document.getElementById('bar')!.innerHTML = `
   <nav aria-label="Main">
     <a href="#open-source">Open source</a>
     ${firstProject ? `<a href="#${firstProject.id}">Work</a>` : ''}
+    <a class="bar-solar" href="${site.links.solarSystem}" ${ext}>Solar system</a>
     <a href="#contact">Contact</a>
     <a class="bar-resume" href="${site.links.resume}" ${ext}>Resume</a>
   </nav>`;

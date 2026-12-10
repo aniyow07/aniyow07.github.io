@@ -1,37 +1,80 @@
 import { defineProject } from '../project';
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../../shapes/core';
+import { FLOW, NEUTRAL, TAU, full, onSphere, type Gen } from '../../shapes/core';
 
-// Halo: light circles the ring, the answer streams in below
+// Halo: a glowing tilted ring, with two silk ribbons, one blue and one gold,
+// twisting up from below and winding into it. Light runs up the ribbons and
+// round the ring.
 
-const halo: Gen = (n, rnd, put) => {
-  const nRing = Math.floor(n * 0.42);
-  const cr = Math.cos(1.25), sr = Math.sin(1.25);
+type V3 = [number, number, number];
+const SCALE = 0.9;
+const RING = { x: 0.25, y: 0.95, r: 1.05, squash: 0.55, roll: -0.22 };
+const ringAt = (a: number, r = RING.r): V3 => {
+  // A circle seen from a little above, then rolled so it sits at a slant.
+  const x = Math.cos(a) * r, y = Math.sin(a) * r * RING.squash;
+  const c = Math.cos(RING.roll), s = Math.sin(RING.roll);
+  return [RING.x + x * c - y * s, RING.y + x * s + y * c, Math.sin(a) * r * 0.8];
+};
+
+// A smooth curve through control points (Catmull-Rom).
+function spline(pts: V3[], t: number): V3 {
+  const n = pts.length - 1;
+  const f = Math.min(n - 1e-6, Math.max(0, t * n));
+  const i = Math.floor(f), u = f - i;
+  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n, i + 2)];
+  const out: V3 = [0, 0, 0];
+  for (let k = 0; k < 3; k++)
+    out[k] = 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u * u * u);
+  return out;
+}
+
+const norm = (v: V3): V3 => {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+};
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+const RIBBONS = [
+  { tone: 0, twist: 2.6, pts: [[-2.3, -1.9, 0.4], [-1.0, -1.5, 0.7], [0.5, -1.0, -0.2], [-0.6, -0.25, -0.6], ringAt(Math.PI + 0.35), ringAt(Math.PI + 1.3)] as V3[] },
+  { tone: 1, twist: -2.2, pts: [[1.6, -2.0, -0.4], [0.1, -1.55, 0.3], [-1.0, -0.75, 0.45], [0.95, -0.05, 0.4], ringAt(-0.15), ringAt(0.85)] as V3[] },
+];
+
+const halo: Gen = (n, rnd, putRaw) => {
+  const put: typeof putRaw = (x, y, z, ...rest) => putRaw(x * SCALE, y * SCALE, z * SCALE, ...rest);
+  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+
+  // Dust far around.
+  const nFar = Math.floor(n * 0.05);
+  for (let i = 0; i < nFar; i++) put(...onSphere(rnd, 2.8 + rnd() * 1.5), NEUTRAL);
+
+  // The ring: a bright core, a softer band round it and a faint haze.
+  const nRing = Math.floor(n * 0.28);
   for (let i = 0; i < nRing; i++) {
-    const u = rnd();
-    const a = u * TAU, b = rnd() * TAU, r = 0.055 * Math.sqrt(rnd());
-    const x = Math.cos(a) * (1.35 + r * Math.cos(b));
-    const y0 = r * Math.sin(b);
-    const z0 = Math.sin(a) * (1.35 + r * Math.cos(b));
-    put(x, 0.95 + y0 * cr - z0 * sr * 0.32, y0 * sr + z0 * cr, 1, FLOW, u);
+    const a = rnd() * TAU;
+    const band = rnd();
+    const spread = band < 0.55 ? 0.025 : band < 0.9 ? 0.07 : 0.17;
+    const [x, y, z] = ringAt(a, RING.r + gauss() * spread);
+    put(x, y + gauss() * spread * 0.6, z + gauss() * spread, band < 0.55 ? 0.7 : 0.45, FLOW, a / TAU);
   }
-  const W = 1.25, H = 0.75, cy = -0.45;
-  const nRect = Math.floor(n * 0.3);
-  for (let i = 0; i < nRect; i++) {
-    const per = rnd() * (4 * W + 4 * H);
-    if (Math.floor(per / 0.11) % 2) { i--; continue; }
-    let x: number, y: number;
-    if (per < 2 * W) { x = -W + per; y = H; }
-    else if (per < 2 * W + 2 * H) { x = W; y = H - (per - 2 * W); }
-    else if (per < 4 * W + 2 * H) { x = W - (per - 2 * W - 2 * H); y = -H; }
-    else { x = -W; y = -H + (per - 4 * W - 2 * H); }
-    put(x + (rnd() - 0.5) * 0.015, cy + y + (rnd() - 0.5) * 0.015, 0, 0);
-  }
-  const lines = [0.9, 0.6, 0.75, 0.4, 0.82, 0.5];
+
+  // The ribbons: silk sheets that twist as they rise, drawn as fine fibres.
+  const FIBRES = 9;
   for (;;) {
-    const k = Math.floor(rnd() * lines.length);
-    const u = rnd();
-    put(-W + 0.18 + u * (2 * W - 0.36) * lines[k], cy + H - 0.2 - k * 0.22 + (rnd() - 0.5) * 0.03, -0.05,
-      NEUTRAL, REVEAL, ((k + u) / lines.length) * 0.95);
+    const rb = RIBBONS[rnd() < 0.5 ? 0 : 1];
+    const t = rnd() ** 0.85;
+    const c = spline(rb.pts, t);
+    const c2 = spline(rb.pts, Math.min(1, t + 0.01));
+    const tan = norm([c2[0] - c[0], c2[1] - c[1], c2[2] - c[2]]);
+    const n1 = norm(cross(tan, [0, 0, 1]));
+    const n2 = cross(tan, n1);
+    const ang = t * rb.twist * Math.PI;
+    const dir: V3 = [n1[0] * Math.cos(ang) + n2[0] * Math.sin(ang), n1[1] * Math.cos(ang) + n2[1] * Math.sin(ang), n1[2] * Math.cos(ang) + n2[2] * Math.sin(ang)];
+    // Wide at the bottom, narrowing as it winds into the ring.
+    const width = 0.42 * (1 - t) ** 0.8 + 0.05;
+    const fibre = Math.round((rnd() * 2 - 1) * FIBRES) / FIBRES;
+    const s = (fibre + gauss() * 0.04) * width;
+    const j = 0.012 + (1 - t) * 0.02;
+    put(c[0] + dir[0] * s + gauss() * j, c[1] + dir[1] * s + gauss() * j, c[2] + dir[2] * s + gauss() * j,
+      rb.tone + (rnd() - 0.5) * 0.12, FLOW, t * 1.4);
     if (full()) break;
   }
 };
@@ -64,5 +107,5 @@ export default defineProject({
     ratio: '1280 / 800',
   },
   look: { bg: '#0a1a3c', c1: '#6fa8ff', c2: '#ffd66b', sway: 0.4 },
-  shape: { gen: halo, tiltX: 0.1 },
+  shape: { gen: halo },
 });

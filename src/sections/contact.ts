@@ -1,6 +1,6 @@
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
 import { site } from '../site';
-import { contactLinks, esc, heading } from './markup';
+import { contactLinks, esc, heading, solarLink } from './markup';
 import type { SectionDef } from './types';
 
 // Bowl: the descent has converged
@@ -44,6 +44,7 @@ const section: SectionDef = {
       <p class="summary">I’m looking for an AI/ML or GenAI internship. Email is the fastest way to reach me.</p>
       <a class="mail" href="mailto:${site.links.email}">${site.links.email}</a>
       <div class="links">${contactLinks()}</div>
+      ${solarLink()}
       <p class="fine">© 2026 ${esc(site.name)}</p>
     </div>
   </section>`,

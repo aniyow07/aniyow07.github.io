@@ -4,6 +4,7 @@
 // To add a project: copy a file in ./projects, change its details, colours
 // and shape, then import it here and put it in the list.
 // To remove one: delete its line here (and its file, if you like).
+// Open source comes right after About, before the projects (Ani's choice, 2026-12-10).
 import type { SectionDef } from './types';
 import hero from './hero';
 import about from './about';

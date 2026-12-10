@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Redirecting…</title>
+<meta name="robots" content="noindex" />
+<script>
+  // The earlier version of this site had separate pages for each project
+  // (/work/<id>/) and for open source (/open-source/). Send old links to the
+  // matching section of the one-page site, and anything else to the top.
+  (function () {
+    var p = location.pathname;
+    var m = p.match(/^(.*?\/)work\/([a-z0-9-]+)\/?$/) || p.match(/^(.*?\/)(open-source)\/?$/);
+    location.replace(m ? m[1] + '#' + m[2] : '/');
+  })();
+</script>
+</head>
+<body>
+<p>This page has moved. <a href="/">Go to the portfolio</a>.</p>
+</body>
+</html>

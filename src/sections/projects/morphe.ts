@@ -1,36 +1,67 @@
 import { defineProject } from '../project';
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../../shapes/core';
+import { FLOW, NEUTRAL, LILAC, TAU, full, onSphere, type Gen } from '../../shapes/core';
 
-// Side-by-side diff; the lines land one by one
+// Morphe's logo: a red line and a green line run together into one lilac bar,
+// with light flowing along both into it, like edits landing live.
 
-const diff: Gen = (n, rnd, put) => {
-  const rows = 18;
-  type Kind = 'ctx' | 'del' | 'add' | 'mod';
-  const kinds: Kind[] = ['ctx', 'ctx', 'del', 'mod', 'ctx', 'add', 'add', 'ctx', 'ctx', 'mod', 'ctx', 'del', 'add', 'ctx', 'ctx', 'add', 'mod', 'ctx'];
-  const list = kinds.map((kind) => ({ kind, indent: Math.floor(rnd() * 3) * 0.14, len: 0.5 + rnd() * 1.0 }));
-  const fold = (x: number, x0: number, side: number) => side * (x - x0 - 0.9) * -0.18; // like an open book
-  const nFrame = Math.floor(n * 0.12);
-  for (let i = 0; i < nFrame; i++) {
-    const side = rnd() < 0.5 ? -1 : 1;
-    const x0 = side === -1 ? -2.0 : 0.1;
-    const t = rnd() * 2 - 1;
-    const e = Math.floor(rnd() * 4);
-    const x = x0 + (e === 0 ? 0 : e === 1 ? 1.9 : (t * 0.5 + 0.5) * 1.9);
-    const y = e < 2 ? t * 1.65 : e === 2 ? 1.65 : -1.65;
-    put(x, y, fold(x, x0, side), NEUTRAL);
+type P2 = [number, number];
+const bezier = (p0: P2, p1: P2, p2: P2, p3: P2, t: number): P2 => {
+  const u = 1 - t;
+  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]];
+};
+
+const logo: Gen = (n, rnd, put) => {
+  const R = 0.26; // stroke radius, as thick as the icon's
+  const JOIN: P2 = [0.75, 0];
+  const BAR_END = 1.75;
+  // The two strokes mirror each other; the red one is on top.
+  const stroke = (side: 1 | -1, t: number) =>
+    bezier([-1.95, 1.15 * side], [-0.7, 1.18 * side], [-0.35, 0], JOIN, t);
+  // A point inside a round tube around a centre line.
+  const tube = (r: number): [number, number] => {
+    const a = rnd() * TAU, d = r * Math.sqrt(rnd());
+    return [Math.cos(a) * d, Math.sin(a) * d];
+  };
+
+  // Faint dust far around, so the logo floats in something.
+  const nFar = Math.floor(n * 0.05);
+  for (let i = 0; i < nFar; i++) put(...onSphere(rnd, 2.8 + rnd() * 1.4), NEUTRAL);
+
+  // The bar: a capsule from the join to the right.
+  const nBar = Math.floor(n * 0.12);
+  for (let i = 0; i < nBar; i++) {
+    const t = rnd();
+    let x = JOIN[0] + t * (BAR_END - JOIN[0]);
+    let [dy, dz] = tube(R);
+    // Round the right end.
+    if (x > BAR_END - R) {
+      const over = x - (BAR_END - R);
+      const k = Math.sqrt(Math.max(0, 1 - (over / R) ** 2));
+      dy *= k;
+      dz *= k;
+    }
+    put(x, dy, dz, LILAC, FLOW, 1 + t * 0.5);
   }
+
   for (;;) {
-    const side = rnd() < 0.5 ? -1 : 1;
-    const x0 = side === -1 ? -2.0 : 0.1;
-    const k = Math.floor(rnd() * rows);
-    const row = list[k];
-    const shown = row.kind === 'ctx' || row.kind === 'mod' || (side === -1 ? row.kind === 'del' : row.kind === 'add');
-    if (!shown) continue;
-    const u = rnd();
-    const x = x0 + 0.1 + row.indent + u * row.len;
-    const y = 1.45 - (k / (rows - 1)) * 2.9;
-    put(x, y + (rnd() - 0.5) * 0.04, fold(x, x0, side), row.kind === 'ctx' ? NEUTRAL : side === -1 ? 0 : 1,
-      REVEAL, ((k + u * 0.8) / rows) * 0.95);
+    const side = rnd() < 0.5 ? 1 : -1;
+    const t = rnd();
+    const [x, y] = stroke(side, t);
+    const [x2, y2] = stroke(side, Math.min(1, t + 0.01));
+    // Offset across the line, using its normal, and in depth.
+    const len = Math.hypot(x2 - x, y2 - y) || 1;
+    const nx = -(y2 - y) / len, ny = (x2 - x) / len;
+    let [d, dz] = tube(R);
+    // Round the left end.
+    if (t < 0.04) {
+      const k = Math.sqrt(Math.max(0, 1 - ((0.04 - t) / 0.04) ** 2));
+      d *= k;
+      dz *= k;
+    }
+    // Red on top, green below; both blend towards lilac just before the join.
+    const tone = t > 0.82 && rnd() < (t - 0.82) / 0.18 ? LILAC : side === 1 ? 0 : 1;
+    put(x + nx * d, y + ny * d, dz, tone, FLOW, t);
     if (full()) break;
   }
 };
@@ -66,5 +97,5 @@ export default defineProject({
     ratio: '1280 / 800',
   },
   look: { bg: '#0c2219', c1: '#ff6b6b', c2: '#5dea9a', sway: 0.3 },
-  shape: { gen: diff },
+  shape: { gen: logo },
 });
