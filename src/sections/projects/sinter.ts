@@ -147,7 +147,7 @@ export default defineProject({
     'Switching from BS-RoFormer to Mel-RoFormer after A/B listening tests cut split time by about 20% with no loss in quality.',
   tags: ['C++20', 'ONNX Runtime', 'CUDA', 'Mel-RoFormer', 'Demucs', 'Audio DSP'],
   repo: 'https://aniyow07.github.io/Sinter-site/',
-  linkLabel: 'Sinter’s website',
+  linkLabel: 'Website',
   media: {
     kind: 'video',
     src: './media/sinter.mp4',

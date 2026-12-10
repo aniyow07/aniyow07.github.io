@@ -100,7 +100,7 @@ function list(groups: RepoGroup[], showAll = false) {
 // something changed. Stars come from the build; only a repo that's new since
 // then needs a lookup, which keeps visitors well inside GitHub's rate limit.
 // Any failure (offline, rate limit) leaves the built list in place.
-const CACHE_KEY = 'oss-live-v2';
+const CACHE_KEY = 'oss-live-v3';
 const CACHE_MS = 10 * 60 * 1000;
 const built = snapshot as RepoGroup[];
 

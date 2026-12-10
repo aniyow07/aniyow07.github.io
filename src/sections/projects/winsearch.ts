@@ -130,7 +130,7 @@ export default defineProject({
   badge: 'Search',
   meta: 'Rust, 2026',
   summary:
-    'Filename search for Windows that never scans the disk. Finds anything across 1.6 million files in milliseconds, with a preview pane for PDFs, Office files and code.',
+    'Filename search for Windows that indexes once instead of scanning the disk on every search. Finds anything across 1.6 million files in milliseconds, with a preview pane for PDFs, Office files and code.',
   facts: [
     ['1–30 ms', 'per query'],
     ['1,607,977', 'entries in the benchmark index'],

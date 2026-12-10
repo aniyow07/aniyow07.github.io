@@ -57,7 +57,7 @@ export default defineProject({
   badge: 'Multi-agent LLM',
   meta: 'Python, 2026',
   summary:
-    'Seven AI agents turn any topic or brief into a finished, narrated short video. Every claim is grounded in your sources, and about 30 automatic checks catch mistakes.',
+    'Seven AI agents turn any topic or brief into a finished, narrated short video. Facts come from your own files, claims they don’t support are blocked, and about 30 automatic checks catch mistakes.',
   facts: [
     ['7', 'agents handing work to each other'],
     ['About 30', 'automatic checks before a video is done'],

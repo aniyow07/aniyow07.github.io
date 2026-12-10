@@ -27,17 +27,17 @@ export default defineProject({
     'I distilled a 32B teacher’s design-review reasoning into Qwen3-8B with QLoRA, quantized it to run on an 8 GB laptop GPU, and built a blind-judge and benchmark eval to test it. The finding: the reviewer’s style and speed carried over cheaply, while math and instruction-following accuracy did not.',
   facts: [
     ['42 tok/s', 'on an 8 GB laptop GPU, quantized to Q4_K_M'],
-    ['3x', 'shorter answers, in the reviewer’s style'],
-    ['186 + 4', 'blind-judged chats and benchmarks in the eval'],
+    ['3x', 'less thinking per answer, so replies come about 2x faster'],
+    ['73.0%', 'MMLU, unchanged from the base model'],
   ],
   how: [
-    'A larger Qwen 32B teacher wrote step-by-step reasoning for each answer in the training chats, and the smaller student learned from it.',
+    'A larger 32B model wrote step-by-step reasoning for each answer in the training chats, and the smaller student learned from it.',
     'The Qwen3-8B student was fine-tuned with QLoRA on a 24 GB NVIDIA L4. The quantized Q4_K_M build runs on an 8 GB laptop GPU.',
     'A judge compared it with the base model in blind pairwise chats, without knowing which answer came from which model.',
-    'Both models ran MMLU, ARC-Challenge, GSM8K and IFEval.',
+    'Both models ran MMLU, ARC-Challenge, GSM8K and IFEval with lm-evaluation-harness on vLLM. Eval loss improved from 1.64 to 1.51.',
   ],
   result:
-    'Over 186 blind chats the base model won 125, Archon 38, with 23 ties. MMLU and ARC held steady while GSM8K and IFEval dropped, so the eval separates what distillation transferred (style, length, speed) from what it cost (reasoning accuracy).',
+    'Over 186 blind chats the base model won 125, Archon 38, with 23 ties. MMLU and ARC held steady while GSM8K and IFEval dropped, so the eval separates what distillation transferred (style, length, speed) from what it cost (reasoning accuracy). The likely cause: nearly every training reply was 170 to 200 words, which made the model rigid.',
   tags: ['Python', 'Knowledge distillation', 'QLoRA', 'Qwen3-8B', 'LLM evaluation'],
   repo: 'https://github.com/aniyow07/Archonn',
   media: {
