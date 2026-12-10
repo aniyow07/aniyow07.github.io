@@ -447,11 +447,27 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     const side = stages[i].side;
     if (portrait) {
       const s = Math.min(1, viewW / 4.9);
-      return out.set(0, i === 0 ? viewH * 0.02 : viewH * 0.2, s);
+      // The hero's slope sits higher and smaller, in the gap between the name and the intro.
+      return i === 0 ? out.set(0, viewH * 0.1, s * 0.82) : out.set(0, viewH * 0.2, s);
     }
     const s = Math.min(1.08, (viewW * 0.5) / 4.4, viewH / 4.6);
     if (side === 'center') return out.set(viewW * 0.16, -viewH * 0.06, s * 1.12);
-    return out.set((side === 'right' ? 1 : -1) * viewW * 0.24, 0, s);
+    const dir = side === 'right' ? 1 : -1;
+    const sc = stages[i].screen;
+    if (sc) {
+      // Fit the screen, and the particle frame around it, into the space beside
+      // the text column, using the same sizes as the CSS (.col, --gut).
+      const W = window.innerWidth, toWorld = viewW / W;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const gut = Math.min(Math.max(1.25 * rem, 0.05 * W), 5.5 * rem);
+      const col = Math.min(35 * rem, 0.44 * W) + Math.min(3 * rem, 0.03 * W);
+      const free = W - 2 * gut - col - 2.5 * rem; // pixels left for the screen
+      const fit = (free * 0.86 * toWorld) / sc.w; // leave room for the frame's glow
+      const k = Math.min(s, fit);
+      const cx = -viewW / 2 + (gut + free / 2) * toWorld;
+      return out.set(dir * -cx, 0, k);
+    }
+    return out.set(dir * viewW * 0.24, 0, s);
   };
 
   function resize() {
@@ -580,6 +596,11 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
       sc2.mesh.visible = o > 0.01;
       sc2.mesh.scale.setScalar(0.94 + 0.06 * o);
       if (sc2.el instanceof HTMLVideoElement) {
+        // Start fetching a clip one stage ahead, so it is ready when its screen forms.
+        if (Math.abs(s - idx) < 1.6 && sc2.el.preload === 'none') {
+          sc2.el.preload = 'auto';
+          sc2.el.load();
+        }
         if (near > 0.3 && sc2.el.paused) sc2.el.play().catch(() => {});
         else if (near <= 0.05 && !sc2.el.paused) sc2.el.pause();
       }

@@ -127,7 +127,7 @@ const explorer: Gen = (n, rnd, putRaw) => {
 export default defineProject({
   id: 'winsearch',
   title: 'Winsearch',
-  badge: '1–30 ms',
+  badge: 'Search',
   meta: 'Rust, 2026',
   summary:
     'Filename search for Windows that never scans the disk. Finds anything across 1.6 million files in milliseconds, with a preview pane for PDFs, Office files and code.',

@@ -1,6 +1,12 @@
 // Personal details used across the site.
 export const site = {
   name: 'Sai Anirudh',
+  /** Shown under the name in display type, so the role registers at a glance. */
+  role: 'AI/ML engineer · LLMs & agents',
+  /** One line on status, shown in the hero. */
+  status: 'B.Tech AI & Data Science, class of 2027 · open to AI/ML internships',
+  /** Projects linked from the hero, by section id. */
+  featured: ['archon', 'sinter', 'agentreel'],
   intro: 'I work on LLMs and agents, and build tools in Python and Rust.',
   bio: 'I take ML ideas all the way to something that runs: fine-tunes with real evals, agent pipelines, and tools people use every day.',
   about: [

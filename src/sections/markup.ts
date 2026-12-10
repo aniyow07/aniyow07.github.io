@@ -5,11 +5,11 @@ import type { Media, Project, RenderContext } from './types';
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const ext = 'target="_blank" rel="noopener"';
 
-export function contactLinks() {
+export function contactLinks({ email = true } = {}) {
   return `<a class="btn solid" href="${site.links.resume}" ${ext}>Resume</a>
     <a class="btn" href="${site.links.github}" ${ext}>GitHub</a>
     <a class="btn" href="${site.links.linkedin}" ${ext}>LinkedIn</a>
-    <a class="btn" href="mailto:${site.links.email}">Email</a>`;
+    ${email ? `<a class="btn" href="mailto:${site.links.email}">Email</a>` : ''}`;
 }
 
 /** Link to the solar-system version of the portfolio. */
@@ -87,6 +87,7 @@ export function projectSection(p: Project, ctx: RenderContext) {
         <p>${esc(p.result)}</p>
       </details>
       <div class="actions">
+        ${p.site ? `<a class="btn solid" href="${p.site}" ${ext}>Website</a>` : ''}
         <a class="btn" href="${p.repo}" ${ext}>${esc(p.linkLabel ?? 'View on GitHub')}</a>
         <span class="tags">${p.tags.map(esc).join(', ')}</span>
       </div>

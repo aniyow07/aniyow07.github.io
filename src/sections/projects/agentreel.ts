@@ -54,7 +54,7 @@ const reel: Gen = (n, rnd, put) => {
 export default defineProject({
   id: 'agentreel',
   title: 'AgentReel',
-  badge: '7 agents',
+  badge: 'Multi-agent LLM',
   meta: 'Python, 2026',
   summary:
     'Seven AI agents turn any topic or brief into a finished, narrated short video. Every claim is grounded in your sources, and about 30 automatic checks catch mistakes.',

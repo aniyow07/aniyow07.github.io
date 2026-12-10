@@ -67,7 +67,9 @@ function repo(g: RepoGroup) {
   return `<div class="repo">
     <h3><a href="${esc(g.url)}" ${ext}>${esc(name)}</a>
       <span>${esc(owner)}${g.stars ? `, ${stars(g.stars)}` : ''}</span></h3>
-    <ul>${g.prs
+    <ul>${[...g.prs]
+      // Merged first (the stronger signal), newest first within each.
+      .sort((a, b) => (a.state === b.state ? b.date.localeCompare(a.date) : a.state === 'merged' ? -1 : 1))
       .map(
         (p) => `<li><a href="${esc(p.url)}" ${ext}>${icon(p.state)}<span class="pr-title">${esc(p.title)}</span>
           <time datetime="${p.date}">${p.state === 'merged' ? 'Merged' : 'Opened'} ${fmtDate(p.date)}</time></a></li>`,

@@ -12,7 +12,8 @@ function video(m: Extract<Media, { kind: 'video' }>) {
   v.muted = true;
   v.loop = true;
   v.playsInline = true;
-  v.preload = 'metadata';
+  // Nothing loads until the scene asks for it as its section comes near.
+  v.preload = 'none';
   return v;
 }
 

@@ -16,7 +16,6 @@ import morphe from './projects/morphe';
 import halo from './projects/halo';
 import compressivevision from './projects/compressivevision';
 import icebreaker from './projects/icebreaker';
-import prime from './projects/prime';
 import openSource from './open-source';
 import contact from './contact';
 
@@ -24,14 +23,14 @@ export const sections: SectionDef[] = [
   hero,
   about,
   openSource,
+  // The ML work leads: Archon, Sinter, AgentReel (also featured in the hero).
   archon,
   sinter,
   agentreel,
-  winsearch,
   morphe,
+  winsearch,
   halo,
   compressivevision,
   icebreaker,
-  prime,
   contact,
 ];

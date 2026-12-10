@@ -43,7 +43,7 @@ const section: SectionDef = {
       ${heading('Get in touch', ctx)}
       <p class="summary">I’m looking for an AI/ML or GenAI internship. Email is the fastest way to reach me.</p>
       <a class="mail" href="mailto:${site.links.email}">${site.links.email}</a>
-      <div class="links">${contactLinks()}</div>
+      <div class="links">${contactLinks({ email: false })}</div>
       ${solarLink()}
       <p class="fine">© 2026 ${esc(site.name)}</p>
     </div>
