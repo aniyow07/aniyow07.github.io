@@ -1,5 +1,6 @@
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
 import snapshot from '../contributions.json';
+import { SEARCH_URL, group, parseSearch, rank, repoUrl, signature, type PR, type RepoGroup } from '../oss/core';
 import { esc, ext, heading } from './markup';
 import type { SectionDef } from './types';
 
@@ -45,15 +46,7 @@ const merge: Gen = (n, rnd, put) => {
   }
 };
 
-interface PR { title: string; url: string; state: 'merged' | 'open'; date: string }
-interface RepoGroup { repo: string; url: string; stars: number; merged: number; open: number; prs: PR[] }
-
-// Both of Ani's accounts: PRs into repos owned by either one are not outside contributions.
-const AUTHOR = 'aniyow07';
-const OWN_ACCOUNTS = ['aniyow07', 'Aniyow'];
-// Open PRs with no activity for this long are left out.
-const STALE_DAYS = 60;
-
+// Filtering and ranking live in ../oss/core, shared with the build script.
 const ICON = {
   // GitHub's pull request status icons (Octicons, MIT licence).
   merged: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .001V3.25Z',
@@ -65,73 +58,78 @@ const stars = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k stars` : n >
 const fmtDate = (d: string) =>
   new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-function list(groups: RepoGroup[]) {
+// Repos shown before the "see all" toggle, so the list stays short.
+const TOP = 3;
+
+function repo(g: RepoGroup) {
+  const [owner, name] = g.repo.split('/');
+  return `<div class="repo">
+    <h3><a href="${esc(g.url)}" ${ext}>${esc(name)}</a>
+      <span>${esc(owner)}${g.stars ? `, ${stars(g.stars)}` : ''}</span></h3>
+    <ul>${g.prs
+      .map(
+        (p) => `<li><a href="${esc(p.url)}" ${ext}>${icon(p.state)}<span class="pr-title">${esc(p.title)}</span>
+          <time datetime="${p.date}">${p.state === 'merged' ? 'Merged' : 'Opened'} ${fmtDate(p.date)}</time></a></li>`,
+      )
+      .join('')}</ul>
+  </div>`;
+}
+
+function list(groups: RepoGroup[], showAll = false) {
   const merged = groups.reduce((n, g) => n + g.merged, 0);
   const open = groups.reduce((n, g) => n + g.open, 0);
+  const rest = groups.slice(TOP);
   return `<p class="oss-counts">
       <span>${icon('merged')}${merged} merged</span><span>${icon('open')}${open} open</span>
     </p>
-    ${groups
-      .map((g) => {
-        const [owner, name] = g.repo.split('/');
-        return `<div class="repo">
-          <h3><a href="${esc(g.url)}" ${ext}>${esc(name)}</a>
-            <span>${esc(owner)}${g.stars ? `, ${stars(g.stars)}` : ''}</span></h3>
-          <ul>${g.prs
-            .map(
-              (p) => `<li><a href="${esc(p.url)}" ${ext}>${icon(p.state)}<span class="pr-title">${esc(p.title)}</span>
-                <time datetime="${p.date}">${p.state === 'merged' ? 'Merged' : 'Opened'} ${fmtDate(p.date)}</time></a></li>`,
-            )
-            .join('')}</ul>
-        </div>`;
-      })
-      .join('')}`;
+    ${groups.slice(0, TOP).map(repo).join('')}
+    ${rest.length
+      ? `<details class="oss-more"${showAll ? ' open' : ''}>
+          <summary><span class="more-closed">See all ${groups.length} projects</span><span class="more-open">Show fewer</span></summary>
+          ${rest.map(repo).join('')}
+        </details>`
+      : ''}`;
 }
 
-// Replace the built-in list with what GitHub says right now. Any failure
-// (offline, rate limit) quietly keeps the built-in list.
-async function refresh() {
-  const q = [`author:${AUTHOR}`, 'type:pr', ...OWN_ACCOUNTS.map((u) => `-user:${u}`)].join(' ');
-  const url = `https://api.github.com/search/issues?q=${encodeURIComponent(q)}&per_page=100`;
-  const KEY = 'oss-v1';
-  try {
-    let items: any[] | null = null;
-    const cached = sessionStorage.getItem(KEY);
-    if (cached) {
-      const { at, data } = JSON.parse(cached);
-      if (Date.now() - at < 600_000) items = data;
-    }
-    if (!items) {
-      const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!res.ok) return;
-      items = (await res.json()).items;
-      sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: items }));
-    }
-    if (!items?.length) return;
+// The page ships with the list saved at build time (rebuilt hourly). This asks
+// GitHub for the current one in the visitor's browser and swaps it in only if
+// something changed. Stars come from the build; only a repo that's new since
+// then needs a lookup, which keeps visitors well inside GitHub's rate limit.
+// Any failure (offline, rate limit) leaves the built list in place.
+const CACHE_KEY = 'oss-live-v2';
+const CACHE_MS = 10 * 60 * 1000;
+const built = snapshot as RepoGroup[];
 
-    const known = new Map((snapshot as RepoGroup[]).map((g) => [g.repo, g.stars]));
-    const cutoff = Date.now() - STALE_DAYS * 864e5;
-    const byRepo = new Map<string, RepoGroup>();
-    for (const it of items) {
-      const mergedAt = it.pull_request?.merged_at;
-      const open = it.state === 'open' && !it.draft && Date.parse(it.updated_at) >= cutoff;
-      if (!mergedAt && !open) continue;
-      const repo = String(it.repository_url).replace('https://api.github.com/repos/', '');
-      if (!byRepo.has(repo))
-        byRepo.set(repo, { repo, url: `https://github.com/${repo}`, stars: known.get(repo) ?? 0, merged: 0, open: 0, prs: [] });
-      const g = byRepo.get(repo)!;
-      const state = mergedAt ? 'merged' : 'open';
-      g.prs.push({ title: it.title, url: it.html_url, state, date: String(mergedAt ?? it.created_at).slice(0, 10) });
-      g[state]++;
-    }
-    const groups = [...byRepo.values()];
-    if (!groups.length) return;
-    for (const g of groups)
-      g.prs.sort((a, b) => (a.state === b.state ? b.date.localeCompare(a.date) : a.state === 'open' ? -1 : 1));
-    groups.sort((a, b) => Number(b.merged > 0) - Number(a.merged > 0) || b.stars - a.stars);
-    document.getElementById('oss-list')!.innerHTML = list(groups);
+async function fetchLive(): Promise<RepoGroup[] | null> {
+  const res = await fetch(SEARCH_URL, { headers: { Accept: 'application/vnd.github+json' } });
+  if (!res.ok) return null;
+  const groups = group(parseSearch((await res.json()).items));
+  const stars = new Map(built.map((g) => [g.repo, g.stars]));
+  await Promise.all(groups.map(async (g) => {
+    g.stars = stars.get(g.repo) ?? 0;
+    if (stars.has(g.repo)) return;
+    try {
+      const r = await fetch(repoUrl(g.repo));
+      if (r.ok) g.stars = (await r.json()).stargazers_count ?? 0;
+    } catch {}
+  }));
+  return rank(groups);
+}
+
+async function refresh() {
+  try {
+    let groups: RepoGroup[] | null = null;
+    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null');
+    if (cached && Date.now() - cached.at < CACHE_MS) groups = cached.groups;
+    groups ??= await fetchLive();
+    if (!groups?.length) return;
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), groups }));
+    if (signature(groups) === signature(built)) return;
+    // Keep the "see all" toggle as the visitor left it.
+    const el = document.getElementById('oss-list')!;
+    el.innerHTML = list(groups, !!el.querySelector('.oss-more[open]'));
   } catch {
-    // Keep the built-in list.
+    // Keep the built list.
   }
 }
 
@@ -144,7 +142,7 @@ const section: SectionDef = {
     <div class="col">
       ${heading('Open source', ctx)}
       <p class="summary">Pull requests I’ve made to other people’s projects, pulled live from GitHub.</p>
-      <div id="oss-list">${list(snapshot as RepoGroup[])}</div>
+      <div id="oss-list">${list(built)}</div>
     </div>
   </section>`,
   mount: refresh,

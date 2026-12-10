@@ -1,6 +1,6 @@
 // Shared tools for the particle shapes. Each section file defines its own
 // generator with these; a generator fills `n` points.
-// tone: 0..1 mixes the stage's two colours, 2 means neutral grey.
+// tone: 0..1 mixes the stage's two colours, 2 means neutral grey, 3 a fixed lilac.
 // fx: how a point behaves once the shape has formed.
 //   FLOW   a pulse of light travels towards larger `param`
 //   REVEAL the point appears once the stage's reveal passes `param`
@@ -20,6 +20,7 @@ export type Gen = (n: number, rnd: () => number, put: Put) => void;
 
 export const TAU = Math.PI * 2;
 export const NEUTRAL = 2;
+export const LILAC = 3;
 
 /** A section's particle shape: a generator and how far to tilt the result. */
 export interface ShapeDef {

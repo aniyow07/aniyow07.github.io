@@ -1,6 +1,6 @@
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
 import { site } from '../site';
-import { contactLinks, esc } from './markup';
+import { contactLinks, esc, solarLink } from './markup';
 import type { SectionDef } from './types';
 
 // Loss landscape with a gradient-descent path
@@ -104,6 +104,7 @@ const section: SectionDef = {
         <div class="hero-foot">
           <p class="intro">${esc(site.intro)} Looking for an AI/ML internship.</p>
           <div class="links">${contactLinks()}</div>
+          ${solarLink()}
         </div>
         <p class="cue" aria-hidden="true">Scroll to roll the ball downhill</p>
       </div>

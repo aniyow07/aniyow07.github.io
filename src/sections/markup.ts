@@ -12,6 +12,11 @@ export function contactLinks() {
     <a class="btn" href="mailto:${site.links.email}">Email</a>`;
 }
 
+/** Link to the solar-system version of the portfolio. */
+export function solarLink() {
+  return `<a class="solar" href="${site.links.solarSystem}" ${ext}>Explore my projects as a solar system<span aria-hidden="true"> ↗</span></a>`;
+}
+
 /** A heading whose letters can assemble one by one (see `.ch` in the styles). */
 export function heading(text: string, ctx: RenderContext) {
   const len = `style="--len:${text.length}"`;

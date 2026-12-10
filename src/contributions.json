@@ -1,11 +1,32 @@
 [
   {
+    "repo": "usestrix/strix",
+    "url": "https://github.com/usestrix/strix",
+    "stars": 79812,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "fix(tui): allow a longer startup when launching through go run",
+        "url": "https://github.com/usestrix/strix/pull/1647",
+        "state": "merged",
+        "date": "2026-11-11"
+      }
+    ]
+  },
+  {
     "repo": "pandas-dev/pandas",
     "url": "https://github.com/pandas-dev/pandas",
-    "stars": 50578,
+    "stars": 50817,
     "merged": 2,
-    "open": 1,
+    "open": 2,
     "prs": [
+      {
+        "title": "BUG: Categorical quantile returns category code without missing value…",
+        "url": "https://github.com/pandas-dev/pandas/pull/72024",
+        "state": "open",
+        "date": "2026-11-11"
+      },
       {
         "title": "BUG: groupby filter with dropna=False keeps NaN group (GH#44517)",
         "url": "https://github.com/pandas-dev/pandas/pull/71917",
@@ -29,7 +50,7 @@
   {
     "repo": "google/elephant-goldfish-model",
     "url": "https://github.com/google/elephant-goldfish-model",
-    "stars": 17251,
+    "stars": 26462,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -44,7 +65,7 @@
   {
     "repo": "anefzaoui/misterdownloadmanager",
     "url": "https://github.com/anefzaoui/misterdownloadmanager",
-    "stars": 5809,
+    "stars": 23091,
     "merged": 2,
     "open": 0,
     "prs": [
@@ -63,9 +84,69 @@
     ]
   },
   {
+    "repo": "statsmodels/statsmodels",
+    "url": "https://github.com/statsmodels/statsmodels",
+    "stars": 11797,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "BUG: Fix HC2/HC3 covariance with leverage-one observations",
+        "url": "https://github.com/statsmodels/statsmodels/pull/10699",
+        "state": "merged",
+        "date": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "repo": "anefzaoui/egui",
+    "url": "https://github.com/anefzaoui/egui",
+    "stars": 0,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "Draw at the window's new size when an immediate viewport resizes (#471)",
+        "url": "https://github.com/anefzaoui/egui/pull/2",
+        "state": "merged",
+        "date": "2026-11-14"
+      }
+    ]
+  },
+  {
+    "repo": "bevyengine/bevy",
+    "url": "https://github.com/bevyengine/bevy",
+    "stars": 0,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "Show enum name for system sets in ambiguity reports",
+        "url": "https://github.com/bevyengine/bevy/pull/26515",
+        "state": "merged",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "repo": "numpy/numpy",
+    "url": "https://github.com/numpy/numpy",
+    "stars": 0,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "BUG: fix crash in loadtxt with subarray dtype",
+        "url": "https://github.com/numpy/numpy/pull/33307",
+        "state": "merged",
+        "date": "2026-11-12"
+      }
+    ]
+  },
+  {
     "repo": "localsend/localsend",
     "url": "https://github.com/localsend/localsend",
-    "stars": 98312,
+    "stars": 103107,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -78,32 +159,47 @@
     ]
   },
   {
-    "repo": "usestrix/strix",
-    "url": "https://github.com/usestrix/strix",
-    "stars": 74896,
+    "repo": "NousResearch/hermes-agent",
+    "url": "https://github.com/NousResearch/hermes-agent",
+    "stars": 0,
     "merged": 0,
     "open": 1,
     "prs": [
       {
-        "title": "fix(tui): allow a longer startup when launching through go run",
-        "url": "https://github.com/usestrix/strix/pull/1647",
+        "title": "fix(tts): speak ellipsis ranges and keep slashes in non-ASCII text",
+        "url": "https://github.com/NousResearch/hermes-agent/pull/166780",
         "state": "open",
-        "date": "2026-11-04"
+        "date": "2026-12-09"
       }
     ]
   },
   {
-    "repo": "statsmodels/statsmodels",
-    "url": "https://github.com/statsmodels/statsmodels",
-    "stars": 11747,
+    "repo": "ente/ente",
+    "url": "https://github.com/ente/ente",
+    "stars": 0,
     "merged": 0,
     "open": 1,
     "prs": [
       {
-        "title": "BUG: Fix HC2/HC3 covariance with leverage-one observations",
-        "url": "https://github.com/statsmodels/statsmodels/pull/10699",
+        "title": "[web][photos] Fix desktop export nesting a second Ente Photos folder",
+        "url": "https://github.com/ente/ente/pull/15341",
         "state": "open",
-        "date": "2026-11-07"
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "repo": "pytorch/pytorch",
+    "url": "https://github.com/pytorch/pytorch",
+    "stars": 0,
+    "merged": 0,
+    "open": 1,
+    "prs": [
+      {
+        "title": "[dynamo] Name autograd.Function backward graph inputs grad_*/intermed…",
+        "url": "https://github.com/pytorch/pytorch/pull/208454",
+        "state": "open",
+        "date": "2026-12-07"
       }
     ]
   }

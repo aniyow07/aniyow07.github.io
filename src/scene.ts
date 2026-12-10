@@ -64,7 +64,8 @@ varying float vAlpha;
 
 vec3 tint(float tone, vec3 c1, vec3 c2){
   vec3 neutral = vec3(0.62, 0.66, 0.78) * 0.5;
-  return tone > 1.5 ? neutral : mix(c1, c2, tone);
+  // Tone 3 is a fixed lilac, for shapes that need a third colour (Morphe's logo).
+  return tone > 2.5 ? vec3(0.48, 0.45, 0.98) : tone > 1.5 ? neutral : mix(c1, c2, tone);
 }
 
 vec3 pathAt(float t){
