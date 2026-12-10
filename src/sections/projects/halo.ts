@@ -82,7 +82,7 @@ const halo: Gen = (n, rnd, putRaw) => {
 export default defineProject({
   id: 'halo',
   title: 'Halo',
-  badge: 'Gemini',
+  badge: 'Vision LLM',
   meta: 'Rust + React, 2026',
   summary:
     'Circle to Search for the desktop. Press a hotkey, drag over anything on screen, and Gemini’s answer streams in beside it, with follow-ups.',

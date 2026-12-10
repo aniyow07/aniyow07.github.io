@@ -2,6 +2,11 @@ import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Ge
 import { site } from '../site';
 import { contactLinks, esc, solarLink } from './markup';
 import type { SectionDef } from './types';
+import archon from './projects/archon';
+import sinter from './projects/sinter';
+import agentreel from './projects/agentreel';
+
+const projectsById = new Map([archon, sinter, agentreel].map((p) => [p.id, p.label]));
 
 // Loss landscape with a gradient-descent path
 
@@ -102,11 +107,16 @@ const section: SectionDef = {
           <span class="ln" aria-hidden="true"><span>${letters(rest.join(' '))}</span></span>
         </h1>
         <div class="hero-foot">
-          <p class="intro">${esc(site.intro)} Looking for an AI/ML internship.</p>
+          <p class="role">${esc(site.role)}</p>
+          <p class="intro">${esc(site.intro)}</p>
+          <p class="status">${esc(site.status)}</p>
+          <p class="featured"><span>Featured</span>${site.featured
+            .filter((id) => projectsById.has(id))
+            .map((id) => `<a href="#${id}">${esc(projectsById.get(id)!)}</a>`)
+            .join('')}</p>
           <div class="links">${contactLinks()}</div>
           ${solarLink()}
         </div>
-        <p class="cue" aria-hidden="true">Scroll to roll the ball downhill</p>
       </div>
     </section>`;
   },

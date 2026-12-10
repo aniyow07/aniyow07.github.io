@@ -69,7 +69,7 @@ const logo: Gen = (n, rnd, put) => {
 export default defineProject({
   id: 'morphe',
   title: 'Morphe',
-  badge: 'Live diffs',
+  badge: 'Developer tool',
   meta: 'Rust + TypeScript, 2026',
   summary:
     'A desktop app that shows every change in a git repository the moment a file is saved. Keep it open beside your editor or a coding agent and watch each edit land as a diff.',
@@ -88,6 +88,7 @@ export default defineProject({
   result:
     'Files can be ticked as viewed, and the tick resets when the file changes again, so it works as a live review queue. Runs on Windows, macOS and Linux.',
   tags: ['Rust', 'Tauri', 'libgit2', 'TypeScript'],
+  site: 'https://aniyow07.github.io/Morphe/',
   repo: 'https://github.com/aniyow07/Morphe',
   media: {
     kind: 'video',

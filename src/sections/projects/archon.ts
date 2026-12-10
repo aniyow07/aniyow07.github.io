@@ -21,14 +21,14 @@ const distill: Gen = (n, rnd, put) => {
 export default defineProject({
   id: 'archon',
   title: 'Archon',
-  badge: 'Knowledge distilled',
+  badge: 'LLM fine-tuning',
   meta: 'Python, 2026',
   summary:
-    'A design-review sparring partner distilled into Qwen3-8B with QLoRA, small enough to run on an 8 GB laptop GPU. Judged blind against the base model and on benchmarks, with the honest result that it learned the style but lost accuracy.',
+    'I distilled a 32B teacher’s design-review reasoning into Qwen3-8B with QLoRA, quantized it to run on an 8 GB laptop GPU, and built a blind-judge and benchmark eval to test it. The finding: the reviewer’s style and speed carried over cheaply, while math and instruction-following accuracy did not.',
   facts: [
-    ['186', 'chats judged blind against the base model'],
-    ['42 tok/s', 'on an 8 GB laptop GPU'],
-    ['3x', 'shorter answers than the base model'],
+    ['42 tok/s', 'on an 8 GB laptop GPU, quantized to Q4_K_M'],
+    ['3x', 'shorter answers, in the reviewer’s style'],
+    ['186 + 4', 'blind-judged chats and benchmarks in the eval'],
   ],
   how: [
     'A larger Qwen 32B teacher wrote step-by-step reasoning for each answer in the training chats, and the smaller student learned from it.',
@@ -37,7 +37,7 @@ export default defineProject({
     'Both models ran MMLU, ARC-Challenge, GSM8K and IFEval.',
   ],
   result:
-    'Over 186 blind chats Archon won 38, the base model won 125 and 23 were ties. It picked up the reviewer’s style and answers much faster, but lost accuracy, and the evaluation is set up so that shows clearly.',
+    'Over 186 blind chats the base model won 125, Archon 38, with 23 ties. MMLU and ARC held steady while GSM8K and IFEval dropped, so the eval separates what distillation transferred (style, length, speed) from what it cost (reasoning accuracy).',
   tags: ['Python', 'Knowledge distillation', 'QLoRA', 'Qwen3-8B', 'LLM evaluation'],
   repo: 'https://github.com/aniyow07/Archonn',
   media: {

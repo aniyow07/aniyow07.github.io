@@ -3,6 +3,7 @@ import '@fontsource-variable/instrument-sans/wght.css';
 import 'lenis/dist/lenis.css';
 import './style.css';
 import Lenis from 'lenis';
+import { useScroller } from './ui/scroll';
 import { site } from './site';
 import { sections } from './sections';
 import { esc, ext } from './sections/markup';
@@ -34,11 +35,9 @@ document.body.classList.toggle('rich', rich);
 
 const firstProject = sections.find((s) => s.project);
 document.getElementById('bar')!.innerHTML = `
-  <a class="bar-name" href="#${sections[0].id}">${esc(site.name)}</a>
   <nav aria-label="Main">
     <a href="#open-source">Open source</a>
     ${firstProject ? `<a href="#${firstProject.id}">Work</a>` : ''}
-    <a class="bar-solar" href="${site.links.solarSystem}" ${ext}>Solar system</a>
     <a href="#contact">Contact</a>
     <a class="bar-resume" href="${site.links.resume}" ${ext}>Resume</a>
   </nav>`;
@@ -52,6 +51,7 @@ for (const s of sections) s.mount?.();
 // ---- Scroll ----------------------------------------------------------------
 
 const lenis = fine && !reduced ? new Lenis({ autoRaf: false, anchors: true, lerp: 0.11 }) : null;
+useScroller(lenis);
 
 const stages = buildStages(sections, rich);
 const sectionEls = sections.map((s) => document.getElementById(s.id)!);
@@ -67,7 +67,7 @@ function measure() {
   for (const pin of pins) pin.style.top = `${Math.min(0, vh - pin.offsetHeight)}px`;
   const secTop = sectionEls.map((el) => el.getBoundingClientRect().top + window.scrollY);
   // A project's screen stage begins most of a screen further down its section.
-  tops = stages.map((st) => secTop[st.section] + (st.screen ? vh * 0.95 : 0));
+  tops = stages.map((st) => secTop[st.section] + (st.screen ? vh * 0.8 : 0));
 }
 measure();
 new ResizeObserver(measure).observe(document.getElementById('app')!);
@@ -78,7 +78,7 @@ document.addEventListener('toggle', measure, true);
 function progress(y: number) {
   let s = 0;
   for (let j = 1; j < tops.length; j++) {
-    s += Math.min(1, Math.max(0, (y + vh * 0.85 - tops[j]) / (vh * 0.7)));
+    s += Math.min(1, Math.max(0, (y + vh * 0.85 - tops[j]) / (vh * 0.55)));
   }
   return s;
 }
@@ -111,7 +111,7 @@ const loader = document.getElementById('loader');
 async function start() {
   // Wait for the typefaces and the screens' pictures, but never for long.
   const ready = Promise.all([document.fonts.ready, rich ? makeScreens(stages) : new Map()]);
-  const timeout = new Promise<null>((done) => setTimeout(() => done(null), 4000));
+  const timeout = new Promise<null>((done) => setTimeout(() => done(null), 1500));
   const result = await Promise.race([ready, timeout]);
   const screens = result ? result[1] : new Map();
 

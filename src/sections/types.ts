@@ -28,6 +28,10 @@ export interface Project {
   result: string;
   tags: string[];
   repo: string;
+  /** The project’s own website, shown as a button before the repo link. */
+  site?: string;
+  /** Text for the link button. Left out, it reads "View on GitHub". */
+  linkLabel?: string;
   media: Media;
 }
 
