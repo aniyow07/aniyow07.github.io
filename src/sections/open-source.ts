@@ -100,14 +100,15 @@ function list(groups: RepoGroup[], showAll = false) {
 // something changed. Stars come from the build; only a repo that's new since
 // then needs a lookup, which keeps visitors well inside GitHub's rate limit.
 // Any failure (offline, rate limit) leaves the built list in place.
-const CACHE_KEY = 'oss-live-v3';
+const CACHE_KEY = 'oss-live-v4';
 const CACHE_MS = 10 * 60 * 1000;
 const built = snapshot as RepoGroup[];
 
 async function fetchLive(): Promise<RepoGroup[] | null> {
-  const res = await fetch(SEARCH_URL, { headers: { Accept: 'application/vnd.github+json' } });
+  const get = (url: string) => fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+  const res = await get(SEARCH_URL);
   if (!res.ok) return null;
-  const groups = group(parseSearch((await res.json()).items));
+  const groups = group(await parseSearch((await res.json()).items, get));
   const stars = new Map(built.map((g) => [g.repo, g.stars]));
   await Promise.all(groups.map(async (g) => {
     g.stars = stars.get(g.repo) ?? 0;

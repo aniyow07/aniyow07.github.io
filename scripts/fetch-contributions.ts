@@ -17,9 +17,10 @@ async function main() {
     known = new Map((JSON.parse(await readFile(SNAPSHOT, 'utf8')) as RepoGroup[]).map((g) => [g.repo, g.stars]));
   } catch {}
 
-  const res = await fetch(SEARCH_URL, { headers });
+  const get = (url: string) => fetch(url, { headers });
+  const res = await get(SEARCH_URL);
   if (!res.ok) throw new Error(`search returned ${res.status}`);
-  const groups = group(parseSearch((await res.json()).items));
+  const groups = group(await parseSearch((await res.json()).items, get));
 
   // Star counts; a failed lookup keeps the last known count.
   await Promise.all(groups.map(async (g) => {

@@ -1,8 +1,23 @@
 [
   {
+    "repo": "pytorch/pytorch",
+    "url": "https://github.com/pytorch/pytorch",
+    "stars": 105987,
+    "merged": 1,
+    "open": 0,
+    "prs": [
+      {
+        "title": "[dynamo] Name autograd.Function backward graph inputs grad_*/intermediate_*",
+        "url": "https://github.com/pytorch/pytorch/pull/208454",
+        "state": "merged",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
     "repo": "usestrix/strix",
     "url": "https://github.com/usestrix/strix",
-    "stars": 79839,
+    "stars": 79943,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -17,7 +32,7 @@
   {
     "repo": "pandas-dev/pandas",
     "url": "https://github.com/pandas-dev/pandas",
-    "stars": 50819,
+    "stars": 50831,
     "merged": 2,
     "open": 2,
     "prs": [
@@ -50,7 +65,7 @@
   {
     "repo": "numpy/numpy",
     "url": "https://github.com/numpy/numpy",
-    "stars": 33695,
+    "stars": 33698,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -65,7 +80,7 @@
   {
     "repo": "statsmodels/statsmodels",
     "url": "https://github.com/statsmodels/statsmodels",
-    "stars": 11797,
+    "stars": 11801,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -80,7 +95,7 @@
   {
     "repo": "bevyengine/bevy",
     "url": "https://github.com/bevyengine/bevy",
-    "stars": 50340,
+    "stars": 50354,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -95,7 +110,7 @@
   {
     "repo": "google/elephant-goldfish-model",
     "url": "https://github.com/google/elephant-goldfish-model",
-    "stars": 26500,
+    "stars": 26630,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -110,7 +125,7 @@
   {
     "repo": "anefzaoui/misterdownloadmanager",
     "url": "https://github.com/anefzaoui/misterdownloadmanager",
-    "stars": 23160,
+    "stars": 23312,
     "merged": 2,
     "open": 0,
     "prs": [
@@ -146,7 +161,7 @@
   {
     "repo": "NousResearch/hermes-agent",
     "url": "https://github.com/NousResearch/hermes-agent",
-    "stars": 269814,
+    "stars": 270333,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -159,24 +174,9 @@
     ]
   },
   {
-    "repo": "pytorch/pytorch",
-    "url": "https://github.com/pytorch/pytorch",
-    "stars": 105981,
-    "merged": 0,
-    "open": 1,
-    "prs": [
-      {
-        "title": "[dynamo] Name autograd.Function backward graph inputs grad_*/intermed…",
-        "url": "https://github.com/pytorch/pytorch/pull/208454",
-        "state": "open",
-        "date": "2026-12-07"
-      }
-    ]
-  },
-  {
     "repo": "localsend/localsend",
     "url": "https://github.com/localsend/localsend",
-    "stars": 103153,
+    "stars": 103256,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -191,7 +191,7 @@
   {
     "repo": "ente/ente",
     "url": "https://github.com/ente/ente",
-    "stars": 30973,
+    "stars": 30990,
     "merged": 0,
     "open": 1,
     "prs": [
