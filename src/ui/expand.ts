@@ -33,7 +33,9 @@ export function initExpand(
   }, { passive: true });
 
   window.addEventListener('click', (e) => {
-    if (open || isControl(e.target)) return;
+    // A click on the open player's backdrop closes it; it must not then reopen
+    // the clip whose screen happens to sit under that spot.
+    if (open || isControl(e.target) || (e.target instanceof Element && e.target.closest('.expand-view'))) return;
     const i = screenAt(e.clientX, e.clientY);
     if (i >= 0) show(i);
   });
@@ -60,7 +62,17 @@ export function initExpand(
     if (!el || !sc) return;
     const ratio = sc.w / sc.h;
 
-    let media: HTMLElement;
+    // The flight needs a picture from its very first frame, and a new video
+    // only has one once it decodes. So a still of the frame on screen flies out
+    // first, and the player fades in over it as soon as it can play. The scene's
+    // own video stays where it is: moving it into the page can leave the 3D
+    // screen drawing black in Chrome.
+    const still = document.createElement('canvas');
+    still.className = 'still';
+    still.width = el instanceof HTMLVideoElement ? el.videoWidth || 2 : el.width;
+    still.height = el instanceof HTMLVideoElement ? el.videoHeight || 2 : el.height;
+    try { still.getContext('2d')!.drawImage(el, 0, 0, still.width, still.height); } catch { /* not ready yet */ }
+    const media: HTMLElement[] = [still];
     if (el instanceof HTMLVideoElement) {
       const v = document.createElement('video');
       v.src = el.currentSrc || el.src;
@@ -69,25 +81,30 @@ export function initExpand(
       v.playsInline = true;
       v.controls = true;
       v.currentTime = el.currentTime || 0;
+      v.setAttribute('aria-label', sc.project.title);
+      v.addEventListener('playing', () => v.classList.add('ready'), { once: true });
       v.play().catch(() => {});
-      media = v;
+      media.push(v);
     } else {
-      const img = document.createElement('img');
-      img.src = el.toDataURL('image/png');
-      img.alt = '';
-      media = img;
+      still.setAttribute('aria-label', sc.project.title);
+      still.setAttribute('role', 'img');
     }
-    media.setAttribute('aria-label', sc.project.title);
 
     const view = document.createElement('div');
     view.className = 'expand-view';
     view.setAttribute('role', 'dialog');
     view.setAttribute('aria-modal', 'true');
     view.setAttribute('aria-label', `${sc.project.title}, full size`);
+    // The page mustn't scroll underneath. Hiding its scrollbar (overflow hidden,
+    // or Lenis's stop) would change the page's width mid-flight and jolt the
+    // scene, so scrolling input is simply swallowed while this is open.
+    view.dataset.lenisPrevent = '';
+    view.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+    view.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     view.innerHTML = `<button class="expand-close" type="button" aria-label="Close">Close <span aria-hidden="true">✕</span></button>`;
     const box = document.createElement('div');
     box.className = 'expand-box';
-    box.append(media);
+    box.append(...media);
     view.append(box);
     document.body.append(view);
 
@@ -96,15 +113,17 @@ export function initExpand(
     const from = scene.screenRect(stage) ?? new DOMRect(to.left + to.width * 0.3, to.top + to.height * 0.3, to.width * 0.4, to.height * 0.4);
     box.style.transform = flip(from, to);
     box.getBoundingClientRect(); // start from there
-    requestAnimationFrame(() => {
+    // Two frames, so the browser has drawn the start before the flight begins.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       view.classList.add('on');
       box.style.transform = '';
-    });
+    }));
 
     open = { stage, box, view, back };
     scene.burst(true);
-    lenis?.stop();
-    document.documentElement.classList.add('expanded');
+    scene.lift(stage);
+    // Stop any smooth-scroll glide that was still running, so the page holds still.
+    lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
     view.querySelector<HTMLButtonElement>('.expand-close')!.focus({ preventScroll: true });
     view.addEventListener('click', (e) => {
       if (e.target === view || (e.target as Element).closest('.expand-close')) hide();
@@ -116,19 +135,23 @@ export function initExpand(
     const { stage, box, view, back } = open;
     open = null;
     scene.burst(false);
-    lenis?.start();
-    document.documentElement.classList.remove('expanded');
     const to = box.getBoundingClientRect();
     const home = scene.screenRect(stage);
     view.classList.remove('on');
     if (home) box.style.transform = flip(home, to);
     else box.style.opacity = '0';
-    setTimeout(() => view.remove(), MS);
+    setTimeout(() => {
+      // The box has landed on the screen's spot: show the screen again.
+      if (!open) scene.lift(-1);
+      view.remove();
+    }, MS);
     (back ?? document.body).focus?.({ preventScroll: true });
   }
 
+  const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') hide();
+    if (open && SCROLL_KEYS.has(e.key) && !(e.target instanceof HTMLVideoElement)) e.preventDefault();
     // Keep focus inside while it's open: the close button is the only control besides the clip.
     if (e.key === 'Tab' && open) {
       const items = [...open.view.querySelectorAll<HTMLElement>('button, video')];

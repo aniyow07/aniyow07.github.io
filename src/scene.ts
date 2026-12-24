@@ -286,6 +286,8 @@ export interface SceneApi {
   screenRect(stage: number): DOMRect | null;
   /** Scatter the particles (a clip opened full size), or bring them back. */
   burst(on: boolean): void;
+  /** Hide one screen while its clip is shown full size (-1 shows them all). */
+  lift(stage: number): void;
 }
 
 export interface SceneOptions {
@@ -557,6 +559,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
   const reveal = new Float32Array(stages.length).fill(reduced ? 2 : 0);
   let spin = 0, tiltX = 0, tiltY = 0, dolly = 0, first = true;
   let bursting = false;
+  let lifted = -1;
+  const fades = new Map<number, number>();
   let curS = 0;
   let last = performance.now(), time = 0, introAt = reduced ? 0 : Infinity;
 
@@ -576,7 +580,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     uniforms.uTime.value = time;
     curS = s;
     uniforms.uBall.value = ball;
-    uniforms.uBurst.value += ((bursting ? 1 : 0) - uniforms.uBurst.value) * (1 - Math.exp(-dt * (bursting ? 5 : 3)));
+    uniforms.uBurst.value += ((bursting ? 1 : 0) - uniforms.uBurst.value) * (1 - Math.exp(-dt * 3)); // the same pace out and back
     if (!reduced) uniforms.uIntro.value = Math.min(1, Math.max(0, (now - introAt) / 2600));
 
     // Reveals: a stage draws itself in once it is the current one.
@@ -649,9 +653,14 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
       const near = Math.max(0, 1 - Math.abs(s - idx));
       // Fade in as the frame forms; fade out quickly on the way to the next
       // section, so the screen never slides across that section's text.
-      const o = s <= idx ? THREE.MathUtils.smoothstep(near, 0.55, 0.95) : 1 - THREE.MathUtils.smoothstep(s - idx, 0.04, 0.28);
-      sc2.mat.opacity = o;
-      sc2.mesh.visible = o > 0.01;
+      // Both fades are short: a half-faded clip reads as a dark sheet over the
+      // particles, so the screen should spend as little time in between as it can.
+      const o = s <= idx ? THREE.MathUtils.smoothstep(near, 0.82, 0.97) : 1 - THREE.MathUtils.smoothstep(s - idx, 0.02, 0.1);
+      fades.set(idx, o);
+      // While its clip is open full size the screen steps aside, so no dimmed
+      // copy of it sits behind the player.
+      sc2.mat.opacity = idx === lifted ? 0 : o;
+      sc2.mesh.visible = idx !== lifted && o > 0.01;
       sc2.mesh.scale.setScalar(0.94 + 0.06 * o);
       if (sc2.el instanceof HTMLVideoElement) {
         // Start fetching a clip one stage ahead, so it is ready when its screen forms.
@@ -691,7 +700,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
 
   function screenRect(stage: number) {
     const sc = screens.get(stage);
-    if (!sc || sc.mat.opacity < 0.9) return null;
+    if (!sc || (fades.get(stage) ?? 0) < 0.9) return null;
     sc.mesh.updateMatrixWorld();
     const { w, h } = stages[stage].screen!;
     const pts = [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]].map(([px, py]) =>
@@ -709,5 +718,6 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     toScreen,
     screenRect,
     burst: (on: boolean) => { bursting = on && !reduced; },
+    lift: (stage: number) => { lifted = stage; },
   };
 }

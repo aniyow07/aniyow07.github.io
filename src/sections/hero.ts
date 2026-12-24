@@ -117,7 +117,6 @@ const section: SectionDef = {
         </div>
         <div class="hero-foot">
           <p class="intro">${esc(intro.before)}<a href="${intro.link.href}">${esc(intro.link.text)}</a>${esc(intro.after)}</p>
-          <p class="proof">${site.proof.map((p) => `<span>${esc(p)}</span>`).join('')}</p>
           <p class="status">${esc(site.status)}</p>
           <div class="links">
             <a class="btn solid" href="${links.resume}" ${ext}>Resume</a>

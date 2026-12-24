@@ -277,9 +277,6 @@ h2.fade { opacity: 0; transform: translateY(0.12em); transition: opacity 0.5s ea
   letter-spacing: -0.015em;
   color: var(--accent);
 }
-.proof { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-weight: 500; }
-.proof span { display: inline-flex; align-items: center; gap: 0.5rem; }
-.proof span::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .status { color: var(--soft); }
 .links .minor { display: inline-flex; align-items: center; gap: 1.1rem; margin-left: 0.6rem; }
 .links .minor a { color: var(--soft); text-underline-offset: 4px; }
@@ -668,7 +665,6 @@ h2.fade { opacity: 0; transform: translateY(0.12em); transition: opacity 0.5s ea
 
 /* A clip opened full size. */
 .screen-over { cursor: zoom-in; }
-.expanded body { overflow: hidden; }
 .expand-view {
   position: fixed;
   inset: 0;
@@ -683,9 +679,12 @@ h2.fade { opacity: 0; transform: translateY(0.12em); transition: opacity 0.5s ea
   border-radius: 14px;
   box-shadow: 0 30px 120px rgb(0 0 0 / 0.6);
   transform-origin: 0 0;
+  background: #000;
   transition: transform 0.52s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.4s;
 }
-.expand-box video, .expand-box img { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.expand-box video, .expand-box canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.expand-box video { opacity: 0; transition: opacity 0.2s ease; }
+.expand-box video.ready { opacity: 1; }
 .expand-close {
   position: fixed;
   top: 1.2rem;
