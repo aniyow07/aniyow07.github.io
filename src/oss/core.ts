@@ -102,6 +102,11 @@ export function rank(groups: RepoGroup[]): RepoGroup[] {
   );
 }
 
+// Repos under this many stars aren't shown on the page (Ani's choice,
+// 2026-12-24). The saved list keeps them, so their star counts stay known.
+export const MIN_STARS = 1000;
+export const shown = (groups: RepoGroup[]) => groups.filter((g) => g.stars >= MIN_STARS);
+
 // What the visitor would see; used to skip re-rendering when nothing changed.
 export const signature = (groups: RepoGroup[]) =>
   JSON.stringify(groups.map((g) => [g.repo, g.stars, g.prs.map((p) => [p.url, p.state, p.title])]));

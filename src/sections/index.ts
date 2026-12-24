@@ -12,6 +12,7 @@ import archon from './projects/archon';
 import agentreel from './projects/agentreel';
 import sinter from './projects/sinter';
 import winsearch from './projects/winsearch';
+import localwm from './projects/localwm';
 import morphe from './projects/morphe';
 import halo from './projects/halo';
 import compressivevision from './projects/compressivevision';
@@ -27,6 +28,10 @@ export const sections: SectionDef[] = [
   archon,
   sinter,
   agentreel,
+  // Sides alternate down this list and each shape is tuned for its side, so a
+  // project added in the middle sets look.side (as LocalWM does) to keep the
+  // ones after it where they were.
+  localwm,
   morphe,
   winsearch,
   halo,

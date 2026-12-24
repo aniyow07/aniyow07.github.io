@@ -55,6 +55,7 @@ uniform float uFx;
 uniform float uRevA;
 uniform float uRevB;
 uniform float uBall;
+uniform float uBurst;
 uniform vec3 uPath[${PATH_SAMPLES}];
 uniform vec2 uPointer;
 uniform float uPointerOn;
@@ -73,6 +74,25 @@ vec3 pathAt(float t){
   int i = int(floor(f));
   int j = min(i + 1, ${PATH_SAMPLES - 1});
   return mix(uPath[i], uPath[j], fract(f));
+}
+
+// Kinds that move by themselves, in one shape's own space:
+//   BALL  rides the hero's descent path
+//   SWAY  swings side to side like a hanging handle; fx.y is how far
+//         (larger further below the pivot), and handles at different
+//         depths swing slightly out of step
+//   DROP  falls in from above and bounces to rest as the stage reveals
+vec3 moveBy(vec3 p, vec2 fx, float rev){
+  if (fx.x > 2.5 && fx.x < 3.5) return p + pathAt(uBall);
+  if (fx.x > 4.5 && fx.x < 5.5) {
+    float t = clamp(rev, 0.0, 1.0);
+    return p + vec3(0.0, 3.2 * pow(1.0 - t, 2.0) * abs(cos(t * 8.5)) * uFx, 0.0);
+  }
+  if (fx.x > 3.5 && fx.x < 4.5) {
+    float sw = 0.7 * sin(uTime * 1.3 + p.z * 0.9) + 0.3 * sin(uTime * 0.47 + p.z * 0.4 + 1.3);
+    return p + vec3(sw * fx.y * uFx, 0.0, 0.0);
+  }
+  return p;
 }
 
 // x: brightness, y: visibility, for one point in one shape.
@@ -95,11 +115,15 @@ void main(){
   // Each point leaves and arrives on its own schedule.
   float e = clamp(uMix * 1.6 - aRand.x * 0.6, 0.0, 1.0);
   e = e * e * (3.0 - 2.0 * e);
-  vec3 a = aA;
-  if (aFxA.x > 2.5) a += pathAt(uBall);
-  vec3 b = aB;
-  if (aFxB.x > 2.5) b += pathAt(uBall);
+  vec3 a = moveBy(aA, aFxA, uRevA);
+  vec3 b = moveBy(aB, aFxB, uRevB);
   vec3 p = mix(a, b, e);
+
+  // A clip opened full size: the shape blows apart around it, then comes back.
+  if (uBurst > 0.0) {
+    vec3 dir = normalize(aRand.yzw - 0.5 + p * 0.15);
+    p += dir * uBurst * (1.6 + aRand.x * 3.4);
+  }
 
   // Mid-flight, points are carried along a noise field.
   float fly = sin(e * 3.14159);
@@ -243,11 +267,25 @@ export interface FrameState {
   scroll: number;
 }
 
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
 export interface SceneApi {
   frame(state: FrameState): void;
   resize(): void;
   /** Begin the opening assembly. */
   start(): void;
+  /**
+   * Where a point in a stage's own shape is on screen, in CSS pixels, or null
+   * when that stage isn't the one showing.
+   */
+  toScreen(stage: number, p: [number, number, number]): ScreenPoint | null;
+  /** A project screen's rectangle on screen, in CSS pixels, once it has fully formed. */
+  screenRect(stage: number): DOMRect | null;
+  /** Scatter the particles (a clip opened full size), or bring them back. */
+  burst(on: boolean): void;
 }
 
 export interface SceneOptions {
@@ -338,6 +376,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     uRevA: { value: 1 },
     uRevB: { value: 1 },
     uBall: { value: 0 },
+    uBurst: { value: 0 },
     uPath: { value: Array.from({ length: PATH_SAMPLES }, (_, i) => new THREE.Vector3(path[i * 3], path[i * 3 + 1], path[i * 3 + 2])) },
     uOpacity: { value: 0.5 },
     uPointer: { value: new THREE.Vector2(99, 99) },
@@ -407,6 +446,17 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     tex.generateMipmaps = true;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     const mat = new THREE.MeshBasicMaterial({ map: tex, alphaMap: roundedMask(size.w, size.h), transparent: true, opacity: 0, depthTest: false, toneMapped: false });
+    const m = size.project.media;
+    const contrast = m.kind === 'video' ? m.contrast ?? 1 : 1;
+    if (contrast !== 1) {
+      // Stretch the clip's tones around mid-grey, for clips that look washed out.
+      mat.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>\n diffuseColor.rgb = clamp((diffuseColor.rgb - 0.18) * ${contrast.toFixed(2)} + 0.18, 0.0, 1.0);`,
+        );
+      };
+    }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size.w, size.h), mat);
     mesh.visible = false;
     screenRig.add(mesh);
@@ -447,10 +497,12 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     const side = stages[i].side;
     if (portrait) {
       const s = Math.min(1, viewW / 4.9);
-      // The hero's slope sits higher and smaller, in the gap between the name and the intro.
-      return i === 0 ? out.set(0, viewH * 0.1, s * 0.82) : out.set(0, viewH * 0.2, s);
+      // The hero's slope sits between the name and the intro, behind the text.
+      return i === 0 ? out.set(0, viewH * 0.09, s * 0.8) : out.set(0, viewH * 0.2, s);
     }
     const s = Math.min(1.08, (viewW * 0.5) / 4.4, viewH / 4.6);
+    // The contact bowl sits well to the right, clear of the text on the left.
+    if (stages[i].id === 'contact') return out.set(viewW * 0.22, -viewH * 0.08, s * 0.86);
     if (side === 'center') return out.set(viewW * 0.16, -viewH * 0.06, s * 1.12);
     const dir = side === 'right' ? 1 : -1;
     const sc = stages[i].screen;
@@ -504,6 +556,8 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
   const pa = new THREE.Vector3(), pb = new THREE.Vector3();
   const reveal = new Float32Array(stages.length).fill(reduced ? 2 : 0);
   let spin = 0, tiltX = 0, tiltY = 0, dolly = 0, first = true;
+  let bursting = false;
+  let curS = 0;
   let last = performance.now(), time = 0, introAt = reduced ? 0 : Infinity;
 
   function frame({ s, dim, velocity, ball, scroll }: FrameState) {
@@ -520,7 +574,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
 
     uniforms.uMix.value = f;
     uniforms.uTime.value = time;
+    curS = s;
     uniforms.uBall.value = ball;
+    uniforms.uBurst.value += ((bursting ? 1 : 0) - uniforms.uBurst.value) * (1 - Math.exp(-dt * (bursting ? 5 : 3)));
     if (!reduced) uniforms.uIntro.value = Math.min(1, Math.max(0, (now - introAt) / 2600));
 
     // Reveals: a stage draws itself in once it is the current one.
@@ -580,7 +636,7 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
 
     // Fewer points on phones, so each one is brighter there.
     // Screen stages are dimmer still, so the frame does not outshine the clip.
-    const opacity = (light ? 0.62 : 0.36) * (1 - 0.6 * framed) * (1 - dim);
+    const opacity = (light ? 0.62 : 0.36) * (1 - 0.7 * framed) * (1 - dim);
     uniforms.uOpacity.value += (opacity - uniforms.uOpacity.value) * k;
     glowUniforms.uOpacity.value = 0.12 * (1 - dim * 0.6);
     dustUniforms.uOpacity.value = 0.55 * (1 - dim * 0.5);
@@ -591,7 +647,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     screenRig.rotation.copy(rig.rotation);
     for (const [idx, sc2] of screens) {
       const near = Math.max(0, 1 - Math.abs(s - idx));
-      const o = THREE.MathUtils.smoothstep(near, 0.55, 0.95);
+      // Fade in as the frame forms; fade out quickly on the way to the next
+      // section, so the screen never slides across that section's text.
+      const o = s <= idx ? THREE.MathUtils.smoothstep(near, 0.55, 0.95) : 1 - THREE.MathUtils.smoothstep(s - idx, 0.04, 0.28);
       sc2.mat.opacity = o;
       sc2.mesh.visible = o > 0.01;
       sc2.mesh.scale.setScalar(0.94 + 0.06 * o);
@@ -615,5 +673,41 @@ export function createScene(canvas: HTMLCanvasElement, opts: SceneOptions): Scen
     }
   }
 
-  return { frame, resize, start: () => { if (!reduced) introAt = performance.now(); } };
+  // ---- Screen positions, for the page's interactive bits ----
+
+  const v = new THREE.Vector3();
+  const cssPoint = (world: THREE.Vector3): ScreenPoint => {
+    world.project(camera);
+    const r = canvas.getBoundingClientRect();
+    return { x: r.left + ((world.x + 1) / 2) * r.width, y: r.top + ((1 - world.y) / 2) * r.height };
+  };
+  const showing = (stage: number) => Math.abs(curS - stage) < 0.18;
+
+  function toScreen(stage: number, p: [number, number, number]) {
+    if (!showing(stage)) return null;
+    rig.updateMatrixWorld();
+    return cssPoint(rig.localToWorld(v.set(p[0], p[1], p[2])));
+  }
+
+  function screenRect(stage: number) {
+    const sc = screens.get(stage);
+    if (!sc || sc.mat.opacity < 0.9) return null;
+    sc.mesh.updateMatrixWorld();
+    const { w, h } = stages[stage].screen!;
+    const pts = [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]].map(([px, py]) =>
+      cssPoint(sc.mesh.localToWorld(v.set(px, py, 0))),
+    );
+    const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
+    const left = Math.min(...xs), top = Math.min(...ys);
+    return new DOMRect(left, top, Math.max(...xs) - left, Math.max(...ys) - top);
+  }
+
+  return {
+    frame,
+    resize,
+    start: () => { if (!reduced) introAt = performance.now(); },
+    toScreen,
+    screenRect,
+    burst: (on: boolean) => { bursting = on && !reduced; },
+  };
 }

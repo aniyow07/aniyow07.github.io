@@ -130,7 +130,7 @@ export default defineProject({
   id: 'sinter',
   title: 'Sinter',
   badge: 'Audio ML',
-  meta: 'C++20, 2026',
+  meta: 'C++20',
   summary:
     'Runs Mel-RoFormer and Demucs source-separation models on the GPU through ONNX Runtime to split any song into vocals, drums, bass and other stems, then lets you mash songs together live on a sampler pad grid.',
   facts: [
@@ -145,7 +145,7 @@ export default defineProject({
   ],
   result:
     'Switching from BS-RoFormer to Mel-RoFormer after A/B listening tests cut split time by about 20% with no loss in quality.',
-  tags: ['C++20', 'ONNX Runtime', 'CUDA', 'Mel-RoFormer', 'Demucs', 'Audio DSP'],
+  tags: ['ONNX Runtime', 'CUDA', 'Source separation'],
   repo: 'https://aniyow07.github.io/Sinter-site/',
   linkLabel: 'Website',
   media: {

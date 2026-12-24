@@ -1,30 +1,31 @@
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
 import snapshot from '../contributions.json';
-import { SEARCH_URL, group, parseSearch, rank, repoUrl, signature, type PR, type RepoGroup } from '../oss/core';
+import { SEARCH_URL, group, parseSearch, rank, repoUrl, shown, signature, type PR, type RepoGroup } from '../oss/core';
 import { initToggle } from '../oss/toggle';
 import { esc, ext, heading } from './markup';
 import type { SectionDef } from './types';
 
 // Branches grow up from the trunk; merged ones come back
 
+const branches = [
+  { y0: -1.7, y1: -0.7, x: 0.9, merged: true },
+  { y0: -1.3, y1: 0.0, x: -1.0, merged: true },
+  { y0: -0.5, y1: 0.5, x: 1.3, merged: true },
+  { y0: -0.1, y1: 1.0, x: -0.7, merged: true },
+  { y0: 0.4, y1: 1.5, x: 0.7, merged: true },
+  { y0: 0.2, y1: 1.6, x: -1.5, merged: false },
+  { y0: 0.9, y1: 1.9, x: 1.5, merged: false },
+  { y0: 1.1, y1: 1.9, x: -1.0, merged: false },
+  { y0: 1.4, y1: 2.0, x: 1.0, merged: false },
+];
+const ease = (t: number) => t * t * (3 - 2 * t);
+const at = (b: (typeof branches)[number], t: number): [number, number] => {
+  const out = ease(Math.min(1, t / 0.28));
+  const back = b.merged ? ease(Math.min(1, (1 - t) / 0.28)) : 1;
+  return [b.x * out * back, b.y0 + (b.y1 - b.y0) * t];
+};
+
 const merge: Gen = (n, rnd, put) => {
-  const branches = [
-    { y0: -1.7, y1: -0.7, x: 0.9, merged: true },
-    { y0: -1.3, y1: 0.0, x: -1.0, merged: true },
-    { y0: -0.5, y1: 0.5, x: 1.3, merged: true },
-    { y0: -0.1, y1: 1.0, x: -0.7, merged: true },
-    { y0: 0.4, y1: 1.5, x: 0.7, merged: true },
-    { y0: 0.2, y1: 1.6, x: -1.5, merged: false },
-    { y0: 0.9, y1: 1.9, x: 1.5, merged: false },
-    { y0: 1.1, y1: 1.9, x: -1.0, merged: false },
-    { y0: 1.4, y1: 2.0, x: 1.0, merged: false },
-  ];
-  const ease = (t: number) => t * t * (3 - 2 * t);
-  const at = (b: (typeof branches)[number], t: number): [number, number] => {
-    const out = ease(Math.min(1, t / 0.28));
-    const back = b.merged ? ease(Math.min(1, (1 - t) / 0.28)) : 1;
-    return [b.x * out * back, b.y0 + (b.y1 - b.y0) * t];
-  };
   const when = (y: number) => ((y + 2) / 4.1) * 0.95;
   const nTrunk = Math.floor(n * 0.2);
   for (let i = 0; i < nTrunk; i++) {
@@ -65,8 +66,8 @@ const TOP = 3;
 function repo(g: RepoGroup) {
   const [owner, name] = g.repo.split('/');
   return `<div class="repo">
-    <h3><a href="${esc(g.url)}" ${ext}>${esc(name)}</a>
-      <span>${esc(owner)}${g.stars ? `, ${stars(g.stars)}` : ''}</span></h3>
+    <h3><a href="${esc(g.url)}" ${ext}>${esc(name)}</a>${g.stars ? `<b class="stars">${stars(g.stars)}</b>` : ''}
+      <span>${esc(owner)}</span></h3>
     <ul>${[...g.prs]
       // Merged first (the stronger signal), newest first within each.
       .sort((a, b) => (a.state === b.state ? b.date.localeCompare(a.date) : a.state === 'merged' ? -1 : 1))
@@ -78,7 +79,8 @@ function repo(g: RepoGroup) {
   </div>`;
 }
 
-function list(groups: RepoGroup[], showAll = false) {
+function list(all: RepoGroup[], showAll = false) {
+  const groups = shown(all);
   const merged = groups.reduce((n, g) => n + g.merged, 0);
   const open = groups.reduce((n, g) => n + g.open, 0);
   const rest = groups.slice(TOP);
@@ -100,9 +102,28 @@ function list(groups: RepoGroup[], showAll = false) {
 // something changed. Stars come from the build; only a repo that's new since
 // then needs a lookup, which keeps visitors well inside GitHub's rate limit.
 // Any failure (offline, rate limit) leaves the built list in place.
-const CACHE_KEY = 'oss-live-v4';
+const CACHE_KEY = 'oss-live-v5';
 const CACHE_MS = 10 * 60 * 1000;
 const built = snapshot as RepoGroup[];
+let current = built;
+
+/** A glowing node in the shape for each shown PR: merged ones on merged branches, open ones on open branches. */
+export interface PRSpot { p: [number, number, number]; title: string; repo: string; url: string; state: PR['state'] }
+export function prSpots(): PRSpot[] {
+  const prs = shown(current).flatMap((g) => g.prs.map((pr) => ({ ...pr, repo: g.repo })));
+  const out: PRSpot[] = [];
+  for (const state of ['merged', 'open'] as const) {
+    const mine = prs.filter((pr) => pr.state === state);
+    // Merged branches' nodes sit at their tips (t = 0.5); open ones at their ends.
+    branches.filter((b) => b.merged === (state === 'merged')).forEach((b, k) => {
+      const pr = mine[k];
+      if (!pr) return;
+      const [x, y] = at(b, state === 'merged' ? 0.5 : 1);
+      out.push({ p: [x, y, 0], title: pr.title, repo: pr.repo, url: pr.url, state });
+    });
+  }
+  return out;
+}
 
 async function fetchLive(): Promise<RepoGroup[] | null> {
   const get = (url: string) => fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
@@ -121,15 +142,21 @@ async function fetchLive(): Promise<RepoGroup[] | null> {
   return rank(groups);
 }
 
+// Kept across visits, and a failed fetch (GitHub's rate limit answers 403) is
+// remembered too, so a visitor doesn't hit the API again for ten minutes.
 async function refresh() {
   try {
     let groups: RepoGroup[] | null = null;
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null');
-    if (cached && Date.now() - cached.at < CACHE_MS) groups = cached.groups;
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
+    if (cached && Date.now() - cached.at < CACHE_MS) {
+      if (!cached.groups) return;
+      groups = cached.groups;
+    }
     groups ??= await fetchLive();
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), groups: groups?.length ? groups : null }));
     if (!groups?.length) return;
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), groups }));
-    if (signature(groups) === signature(built)) return;
+    if (signature(shown(groups)) === signature(shown(current))) return;
+    current = groups;
     // Keep the "see all" toggle as the visitor left it.
     const el = document.getElementById('oss-list')!;
     el.innerHTML = list(groups, el.querySelector('.oss-toggle')?.getAttribute('aria-expanded') === 'true');

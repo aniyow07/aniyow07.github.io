@@ -1,7 +1,11 @@
 import type { ShapeDef } from '../shapes/core';
 
 export type Media =
-  | { kind: 'video'; src: string; poster: string; alt: string; ratio: string; portrait?: boolean }
+  | {
+      kind: 'video'; src: string; poster: string; alt: string; ratio: string; portrait?: boolean;
+      /** Extra contrast on the floating screen, for a clip that looks washed out there. */
+      contrast?: number;
+    }
   | { kind: 'pair'; src: string; src2: string; alt: string; labels: [string, string] }
   | { kind: 'chart'; caption: string; series: [string, string]; rows: [string, number, number][] };
 
@@ -23,6 +27,7 @@ export interface Project {
   badge: string;
   meta: string;
   summary: string;
+  /** Up to three real numbers worth reading. Leave empty when there aren't any. */
   facts: [string, string][];
   how: string[];
   result: string;
@@ -33,6 +38,13 @@ export interface Project {
   /** Text for the link button. Left out, it reads "View on GitHub". */
   linkLabel?: string;
   media: Media;
+  /**
+   * 'flagship' gets the full staged treatment: a tall section with big type.
+   * 'compact' is a shorter section with smaller type. Default 'flagship'.
+   */
+  size?: 'flagship' | 'compact';
+  /** A small line above the project, to open a group (e.g. "Other things I built"). */
+  lead?: string;
 }
 
 export interface RenderContext {

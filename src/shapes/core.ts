@@ -5,6 +5,10 @@
 //   FLOW   a pulse of light travels towards larger `param`
 //   REVEAL the point appears once the stage's reveal passes `param`
 //   BALL   the point rides along the descent path
+//   SWAY   the point swings side to side by up to `param` (a hanging handle:
+//          give points further below the pivot a larger param)
+//   DROP   the point falls in from above and bounces to rest as the stage
+//          reveals (the hero's ball landing in the contact bowl)
 
 export interface Shape {
   pos: Float32Array;
@@ -12,7 +16,7 @@ export interface Shape {
   fx: Float32Array;
 }
 
-export const STILL = 0, FLOW = 1, REVEAL = 2, BALL = 3;
+export const STILL = 0, FLOW = 1, REVEAL = 2, BALL = 3, SWAY = 4, DROP = 5;
 export const PATH_SAMPLES = 32;
 
 export type Put = (x: number, y: number, z: number, tone: number, kind?: number, param?: number) => void;

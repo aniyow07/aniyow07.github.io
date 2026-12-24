@@ -42,15 +42,16 @@ const snowflake: Gen = (n, rnd, put) => {
 
 export default defineProject({
   id: 'icebreaker',
+  size: 'compact',
   title: 'IceBreaker',
   badge: 'Preservation',
-  meta: 'C++, 2026',
+  meta: 'C++',
   summary:
-    'Makes a 2013 Android game run on modern 64-bit phones without changing its code, by running the original 32-bit libraries inside an ARM to AArch64 JIT with 267 imports reimplemented.',
+    'An old 32-bit Android game, running on a new phone. The 2013 game’s original libraries run unchanged inside an ARM to AArch64 JIT, with the 267 functions they import rewritten for 64-bit.',
   facts: [
     ['267', 'imported functions reimplemented'],
     ['32 to 64', 'bit, through the dynarmic JIT'],
-    ['0', 'game files in the repo'],
+    ['Galaxy S23', 'on Android 16, where it was tested'],
   ],
   how: [
     'The game’s original ARMv5 libgame.so runs unchanged inside dynarmic, a JIT that translates ARM code to AArch64.',
@@ -59,7 +60,7 @@ export default defineProject({
   ],
   result:
     'Icebreaker: A Viking Voyage is © Nitrome. Footage is shown only to demonstrate the compatibility layer.',
-  tags: ['C++', 'Emulation', 'Android', 'JIT'],
+  tags: ['Emulation', 'JIT'],
   repo: 'https://github.com/aniyow07/IceBreaker',
   media: {
     kind: 'video',

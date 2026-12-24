@@ -4,8 +4,8 @@ Sai Anirudh's main portfolio: a one-page site where a particle field reshapes
 for each section as you scroll. Built with Vite, TypeScript and three.js.
 
 The gamified version, with projects as planets, lives at
-<https://aniyow07.github.io/portfolio-v3/> and is linked from the hero, the
-nav bar and the contact section (`site.links.solarSystem`).
+<https://aniyow07.github.io/portfolio-v3/> and is linked from the contact
+section (`site.links.solarSystem`).
 
 ## Run
 
@@ -26,6 +26,11 @@ npm run build    # type-check, then build to dist/
 | `src/contributions.json` | PR list saved at build time, shown until the live GitHub fetch returns |
 | `src/oss/core.ts`, `scripts/fetch-contributions.ts` | Open source rules and the build-time fetch |
 | `src/scene.ts`, `src/stages.ts` | The 3D scene and how sections map to its stages |
+| `src/ui/*.ts` | Extras on wide screens: PR nodes, full-size clips, the name breaking into dots, the Halo demo |
+
+Projects are `size: 'flagship'` (tall, big type: Archon, Sinter, AgentReel,
+LocalWM) or `size: 'compact'` (shorter, smaller type). Open source hides repos
+under 1,000 stars (`MIN_STARS` in `src/oss/core.ts`).
 | `public/404.html` | Sends links to the old site's `/work/<id>/` and `/open-source/` pages to the matching section |
 
 ## Open source data

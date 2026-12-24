@@ -3,33 +3,41 @@ import { site } from '../site';
 import { esc } from './markup';
 import type { SectionDef } from './types';
 
-// Neural network: signals run left to right
+// One bright line: a descent with momentum, spiralling down and overshooting
+// less each turn until it settles. Faint level rings sit around it, and light
+// runs along the line from the start to the minimum.
 
-const network: Gen = (n, rnd, put) => {
-  const sizes = [5, 8, 8, 4];
-  const last = sizes.length - 1;
-  const layers = sizes.map((count, li) => {
-    const x = -1.8 + (3.6 * li) / last;
-    const r = 0.45 + count * 0.085;
-    return Array.from({ length: count }, (_, k) => {
-      const a = (k / count) * TAU + li * 0.6;
-      return [x, Math.cos(a) * r, Math.sin(a) * r] as const;
-    });
-  });
-  const nNodes = Math.floor(n * 0.3);
-  for (let i = 0; i < nNodes; i++) {
-    const li = Math.floor(rnd() * layers.length);
-    const c = layers[li][Math.floor(rnd() * layers[li].length)];
-    const [sx, sy, sz] = onSphere(rnd, 0.085);
-    put(c[0] + sx, c[1] + sy, c[2] + sz, 1, FLOW, li / last);
+const curve = (t: number): [number, number, number] => {
+  const r = (1.85 * (1 - t) ** 1.25 + 0.04) * (1 + 0.16 * Math.sin(t * 34) * (1 - t));
+  const a = t * TAU * 2.3 + 0.6;
+  return [Math.cos(a) * r, 1.35 - 2.5 * t ** 0.75, Math.sin(a) * r];
+};
+
+const trajectory: Gen = (n, rnd, put) => {
+  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+  // Dust far around.
+  for (let i = 0; i < n * 0.04; i++) put(...onSphere(rnd, 2.8 + rnd() * 1.4), NEUTRAL);
+  // The minimum: a small bright point where the line ends.
+  const [ex, ey, ez] = curve(1);
+  for (let i = 0; i < n * 0.06; i++) {
+    const [sx, sy, sz] = onSphere(rnd, 0.06 + rnd() * 0.05);
+    put(ex + sx, ey + sy, ez + sz, 1, FLOW, 3);
   }
+  // Level rings: wide and faint near the top, small near the bottom.
+  const nRings = Math.floor(n * 0.22);
+  for (let i = 0; i < nRings; i++) {
+    const k = Math.floor(rnd() * 7) / 6;
+    const [, y] = curve(k * 0.92);
+    const r = 0.25 + 1.9 * (1 - k) ** 1.2;
+    const a = rnd() * TAU;
+    put(Math.cos(a) * r + gauss() * 0.01, y - 0.05 + gauss() * 0.01, Math.sin(a) * r + gauss() * 0.01, 0.1 + 0.3 * k);
+  }
+  // The line itself.
   for (;;) {
-    const li = Math.floor(rnd() * last);
-    const a = layers[li][Math.floor(rnd() * layers[li].length)];
-    const b = layers[li + 1][Math.floor(rnd() * layers[li + 1].length)];
-    const t = rnd();
-    put(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t,
-      0.05 + 0.3 * Math.sin(t * Math.PI), FLOW, (li + t) / last);
+    const t = rnd() ** 0.9;
+    const [x, y, z] = curve(t);
+    const j = 0.01 + 0.012 * (1 - t);
+    put(x + gauss() * j, y + gauss() * j, z + gauss() * j, 0.15 + 0.85 * t, FLOW, t * 3);
     if (full()) break;
   }
 };
@@ -38,7 +46,7 @@ const section: SectionDef = {
   id: 'about',
   label: 'About',
   look: { bg: '#101238', c1: '#7f8dff', c2: '#ff9ec7', sway: 0.5 },
-  shape: { gen: network, tiltX: 0.25 },
+  shape: { gen: trajectory, tiltX: 0.32 },
   render: () => `<section class="sec" id="about">
     <div class="col">
       <p class="statement">${esc(site.bio)}</p>

@@ -126,9 +126,10 @@ const explorer: Gen = (n, rnd, putRaw) => {
 
 export default defineProject({
   id: 'winsearch',
+  size: 'compact',
   title: 'Winsearch',
   badge: 'Search',
-  meta: 'Rust, 2026',
+  meta: 'Rust',
   summary:
     'Filename search for Windows that indexes once instead of scanning the disk on every search. Finds anything across 1.6 million files in milliseconds, with a preview pane for PDFs, Office files and code.',
   facts: [
@@ -142,7 +143,7 @@ export default defineProject({
     'Runs entirely on your machine, without admin rights.',
   ],
   result: 'The index for 1.6 million entries is 796 MB on disk and queries come back in 1 to 30 ms.',
-  tags: ['Rust', 'SQLite', 'Search'],
+  tags: ['SQLite', 'Trigram search'],
   repo: 'https://github.com/aniyow07/Winsearch',
   media: {
     kind: 'video',

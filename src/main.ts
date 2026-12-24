@@ -4,13 +4,17 @@ import 'lenis/dist/lenis.css';
 import './style.css';
 import Lenis from 'lenis';
 import { useScroller } from './ui/scroll';
-import { site } from './site';
 import { sections } from './sections';
 import { esc, ext } from './sections/markup';
 import { buildStages } from './stages';
 import { createScene } from './scene';
 import { makeScreens } from './ui/screens';
 import { initName } from './ui/name';
+import { initPRNodes } from './ui/prs';
+import { initExpand } from './ui/expand';
+import { initNameDust } from './ui/namedust';
+import { initHaloDemo } from './ui/halo-demo';
+import { prSpots } from './sections/open-source';
 
 // ---- What this device gets -------------------------------------------------
 
@@ -39,11 +43,12 @@ document.getElementById('bar')!.innerHTML = `
     <a href="#open-source">Open source</a>
     ${firstProject ? `<a href="#${firstProject.id}">Work</a>` : ''}
     <a href="#contact">Contact</a>
-    <a class="bar-resume" href="${site.links.resume}" ${ext}>Resume</a>
   </nav>`;
 
 const rail = document.getElementById('rail')!;
 rail.innerHTML = sections.map((s) => `<a href="#${s.id}"><span>${esc(s.label)}</span></a>`).join('');
+// Back to the top, for screens without the rail. It shows once you're past the hero.
+document.body.insertAdjacentHTML('beforeend', '<a class="to-top" href="#top" aria-label="Back to the top"><span aria-hidden="true">↑</span></a>');
 const railLinks = [...rail.querySelectorAll('a')];
 
 for (const s of sections) s.mount?.();
@@ -66,8 +71,8 @@ function measure() {
   // so everything in it can still be scrolled into view.
   for (const pin of pins) pin.style.top = `${Math.min(0, vh - pin.offsetHeight)}px`;
   const secTop = sectionEls.map((el) => el.getBoundingClientRect().top + window.scrollY);
-  // A project's screen stage begins most of a screen further down its section.
-  tops = stages.map((st) => secTop[st.section] + (st.screen ? vh * 0.8 : 0));
+  // A project's screen stage begins partway down its section (stage.at).
+  tops = stages.map((st) => secTop[st.section] + vh * st.at);
 }
 measure();
 new ResizeObserver(measure).observe(document.getElementById('app')!);
@@ -78,7 +83,7 @@ document.addEventListener('toggle', measure, true);
 function progress(y: number) {
   let s = 0;
   for (let j = 1; j < tops.length; j++) {
-    s += Math.min(1, Math.max(0, (y + vh * 0.85 - tops[j]) / (vh * 0.55)));
+    s += Math.min(1, Math.max(0, (y + vh * 0.85 - tops[j]) / (vh * stages[j].span)));
   }
   return s;
 }
@@ -105,8 +110,10 @@ function setActive(i: number) {
 
 // ---- Start-up --------------------------------------------------------------
 
+// The hero is plain HTML, so it shows straight away; the scene fades in behind it.
+requestAnimationFrame(() => document.body.classList.add('ready'));
+
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
-const loader = document.getElementById('loader');
 
 async function start() {
   // Wait for the typefaces and the screens' pictures, but never for long.
@@ -145,24 +152,30 @@ async function start() {
       dim = 0.68 * covered * (1 - next);
     }
 
-    scene?.frame({ s, dim, velocity, ball: Math.min(1, Math.max(0, y / (vh * 0.85))), scroll: y / vh });
+    scene?.frame({ s, dim, velocity, ball: Math.min(1, Math.max(0, y / (vh * 0.6))), scroll: y / vh });
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 
-  // Lift the loading screen, then let the particles and the name come in.
   requestAnimationFrame(() => {
-    loader?.classList.add('done');
-    setTimeout(() => loader?.remove(), 900);
     scene?.start();
-    document.body.classList.add('ready');
+    document.body.classList.add('scene-on');
   });
+
+  // The extras that need the scene: only with the full treatment.
+  if (scene && rich) {
+    const oss = stages.findIndex((st) => st.id === 'open-source');
+    if (oss >= 0) initPRNodes(scene, oss, prSpots);
+    initExpand(scene, stages, screens, lenis);
+  }
 }
 start();
 
 // ---- Extras ----------------------------------------------------------------
 
 if (fine && !reduced) initName();
+if (rich) initNameDust();
+if (fine && !reduced) initHaloDemo();
 
 // Clips in the page itself (phones, reduced motion) play only while on screen.
 if (!reduced) {

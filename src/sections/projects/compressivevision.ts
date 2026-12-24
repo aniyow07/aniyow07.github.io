@@ -31,11 +31,12 @@ const blocks: Gen = (n, rnd, put) => {
 
 export default defineProject({
   id: 'compressivevision',
+  size: 'compact',
   title: 'CompressiveVision',
   badge: 'Research',
-  meta: 'Python, 2026',
+  meta: 'Python',
   summary:
-    'Rebuilds images from compressed measurements with WGAN-GP, CBAM attention and DnCNN refinement, and encrypts the measurements over a simulated channel.',
+    'Rebuilding a picture from half the data. The image is sampled at a 50% rate, a GAN fills in the rest, and a denoiser cleans it up. The samples are encrypted on the way, over a simulated channel.',
   facts: [
     ['24.17 dB', 'PSNR, up from 23.38 for the baseline'],
     ['0.765', 'SSIM, up from 0.739'],
@@ -47,7 +48,7 @@ export default defineProject({
     'The measurements are encrypted over a simulated transmission channel.',
   ],
   result: 'The pictures show an original image beside its reconstruction.',
-  tags: ['Python', 'Deep learning', 'Compressive sensing'],
+  tags: ['GANs', 'Compressive sensing'],
   repo: 'https://github.com/Aniyow/CompressiveVision',
   media: {
     kind: 'pair',

@@ -22,9 +22,9 @@ export default defineProject({
   id: 'archon',
   title: 'Archon',
   badge: 'LLM fine-tuning',
-  meta: 'Python, 2026',
+  meta: 'Python',
   summary:
-    'I distilled a 32B teacher’s design-review reasoning into Qwen3-8B with QLoRA, quantized it to run on an 8 GB laptop GPU, and built a blind-judge and benchmark eval to test it. The finding: the reviewer’s style and speed carried over cheaply, while math and instruction-following accuracy did not.',
+    'Style and speed carried over cheaply; math and instruction-following didn’t. I distilled a 32B teacher’s design-review reasoning into Qwen3-8B with QLoRA, quantized it for an 8 GB laptop GPU, and built a blind-judge and benchmark eval to find out what moved.',
   facts: [
     ['42 tok/s', 'on an 8 GB laptop GPU, quantized to Q4_K_M'],
     ['3x', 'less thinking per answer, so replies come about 2x faster'],
@@ -37,8 +37,8 @@ export default defineProject({
     'Both models ran MMLU, ARC-Challenge, GSM8K and IFEval with lm-evaluation-harness on vLLM. Eval loss improved from 1.64 to 1.51.',
   ],
   result:
-    'Over 186 blind chats the base model won 125, Archon 38, with 23 ties. MMLU and ARC held steady while GSM8K and IFEval dropped, so the eval separates what distillation transferred (style, length, speed) from what it cost (reasoning accuracy). The likely cause: nearly every training reply was 170 to 200 words, which made the model rigid.',
-  tags: ['Python', 'Knowledge distillation', 'QLoRA', 'Qwen3-8B', 'LLM evaluation'],
+    'What held: MMLU stayed at 73.0% and ARC at 56.9%, with answers 3x shorter. What it cost: GSM8K fell from 88.7% to 81.7% and IFEval from 85.2% to 76.9%, and over 186 blind chats the base model won 125, Archon 38, with 23 ties. The likely cause is the training data: nearly every reply was 170 to 200 words, which made the model rigid.',
+  tags: ['Distillation', 'QLoRA', 'LLM evaluation'],
   repo: 'https://github.com/aniyow07/Archonn',
   media: {
     kind: 'chart',

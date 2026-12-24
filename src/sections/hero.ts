@@ -1,12 +1,7 @@
 import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
 import { site } from '../site';
-import { contactLinks, esc, solarLink } from './markup';
+import { esc, ext } from './markup';
 import type { SectionDef } from './types';
-import archon from './projects/archon';
-import sinter from './projects/sinter';
-import agentreel from './projects/agentreel';
-
-const projectsById = new Map([archon, sinter, agentreel].map((p) => [p.id, p.label]));
 
 // Loss landscape with a gradient-descent path
 
@@ -96,26 +91,39 @@ const section: SectionDef = {
   look: { side: 'center', bg: '#0b1030', c1: '#5b7cff', c2: '#ffd9a0', sway: 0.45 },
   shape: { gen: landscape, tiltX: LAND_TILT },
   render() {
-    const letters = (word: string) => [...word].map((ch) => `<span class="nl">${esc(ch)}</span>`).join('');
+    // Each letter of the name assembles on its own (see .nl in the styles);
+    // nothing else on the page does this, so it stays a moment.
+    let i = 0;
+    const letters = (word: string) =>
+      [...word]
+        .map((ch) => {
+          const dx = (Math.random() * 2 - 1) * 0.5, dy = 0.35 + Math.random() * 0.5, r = (Math.random() * 2 - 1) * 18;
+          return `<span class="nl" style="--i:${i++};--dx:${dx.toFixed(2)}em;--dy:${dy.toFixed(2)}em;--r:${r.toFixed(0)}deg">${esc(ch)}</span>`;
+        })
+        .join('');
     const [first, ...rest] = site.name.split(' ');
+    const { intro, links } = site;
     // The section is taller than the screen and its content stays pinned, so
     // there is room to scroll the ball down the slope before the next section.
+    // The text is plain HTML and shows straight away; the scene fades in behind it.
     return `<section class="sec hero" id="top">
       <div class="hero-pin">
-        <h1 class="name" aria-label="${esc(site.name)}">
-          <span class="ln" aria-hidden="true"><span>${letters(first)}</span></span>
-          <span class="ln" aria-hidden="true"><span>${letters(rest.join(' '))}</span></span>
-        </h1>
-        <div class="hero-foot">
+        <div class="hero-head">
+          <h1 class="name" aria-label="${esc(site.name)}">
+            <span class="ln" aria-hidden="true"><span>${letters(first)}</span></span>
+            <span class="ln" aria-hidden="true"><span>${letters(rest.join(' '))}</span></span>
+          </h1>
           <p class="role">${esc(site.role)}</p>
-          <p class="intro">${esc(site.intro)}</p>
+        </div>
+        <div class="hero-foot">
+          <p class="intro">${esc(intro.before)}<a href="${intro.link.href}">${esc(intro.link.text)}</a>${esc(intro.after)}</p>
+          <p class="proof">${site.proof.map((p) => `<span>${esc(p)}</span>`).join('')}</p>
           <p class="status">${esc(site.status)}</p>
-          <p class="featured"><span>Featured</span>${site.featured
-            .filter((id) => projectsById.has(id))
-            .map((id) => `<a href="#${id}">${esc(projectsById.get(id)!)}</a>`)
-            .join('')}</p>
-          <div class="links">${contactLinks()}</div>
-          ${solarLink()}
+          <div class="links">
+            <a class="btn solid" href="${links.resume}" ${ext}>Resume</a>
+            <a class="btn" href="mailto:${links.email}">Email</a>
+            <span class="minor"><a href="${links.github}" ${ext}>GitHub</a><a href="${links.linkedin}" ${ext}>LinkedIn</a></span>
+          </div>
         </div>
       </div>
     </section>`;

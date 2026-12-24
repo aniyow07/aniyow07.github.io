@@ -2,10 +2,16 @@
   {
     "repo": "pytorch/pytorch",
     "url": "https://github.com/pytorch/pytorch",
-    "stars": 105987,
+    "stars": 106293,
     "merged": 1,
-    "open": 0,
+    "open": 1,
     "prs": [
+      {
+        "title": "[dynamo] Guard object aliasing behind identity-based ==, in and dict lookups",
+        "url": "https://github.com/pytorch/pytorch/pull/209390",
+        "state": "open",
+        "date": "2026-12-13"
+      },
       {
         "title": "[dynamo] Name autograd.Function backward graph inputs grad_*/intermediate_*",
         "url": "https://github.com/pytorch/pytorch/pull/208454",
@@ -17,10 +23,16 @@
   {
     "repo": "usestrix/strix",
     "url": "https://github.com/usestrix/strix",
-    "stars": 79943,
+    "stars": 81986,
     "merged": 1,
-    "open": 0,
+    "open": 1,
     "prs": [
+      {
+        "title": "fix(agents): stop sub-agents inheriting the parent's encrypted reasoning items",
+        "url": "https://github.com/usestrix/strix/pull/1973",
+        "state": "open",
+        "date": "2026-12-12"
+      },
       {
         "title": "fix(tui): allow a longer startup when launching through go run",
         "url": "https://github.com/usestrix/strix/pull/1647",
@@ -32,7 +44,7 @@
   {
     "repo": "pandas-dev/pandas",
     "url": "https://github.com/pandas-dev/pandas",
-    "stars": 50831,
+    "stars": 50917,
     "merged": 2,
     "open": 2,
     "prs": [
@@ -65,10 +77,22 @@
   {
     "repo": "numpy/numpy",
     "url": "https://github.com/numpy/numpy",
-    "stars": 33698,
+    "stars": 33748,
     "merged": 1,
-    "open": 0,
+    "open": 2,
     "prs": [
+      {
+        "title": "BUG: fix inconsistent ordering between sized and unsized dtypes",
+        "url": "https://github.com/numpy/numpy/pull/33682",
+        "state": "open",
+        "date": "2026-12-13"
+      },
+      {
+        "title": "BUG: Keep float16 and longdouble precision in np.emath complex results",
+        "url": "https://github.com/numpy/numpy/pull/33659",
+        "state": "open",
+        "date": "2026-12-11"
+      },
       {
         "title": "BUG: fix crash in loadtxt with subarray dtype",
         "url": "https://github.com/numpy/numpy/pull/33307",
@@ -80,7 +104,7 @@
   {
     "repo": "statsmodels/statsmodels",
     "url": "https://github.com/statsmodels/statsmodels",
-    "stars": 11801,
+    "stars": 11833,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -95,7 +119,7 @@
   {
     "repo": "bevyengine/bevy",
     "url": "https://github.com/bevyengine/bevy",
-    "stars": 50354,
+    "stars": 50798,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -110,7 +134,7 @@
   {
     "repo": "google/elephant-goldfish-model",
     "url": "https://github.com/google/elephant-goldfish-model",
-    "stars": 26630,
+    "stars": 28148,
     "merged": 1,
     "open": 0,
     "prs": [
@@ -125,7 +149,7 @@
   {
     "repo": "anefzaoui/misterdownloadmanager",
     "url": "https://github.com/anefzaoui/misterdownloadmanager",
-    "stars": 23312,
+    "stars": 26911,
     "merged": 2,
     "open": 0,
     "prs": [
@@ -144,12 +168,45 @@
     ]
   },
   {
+    "repo": "openvinotoolkit/openvino",
+    "url": "https://github.com/openvinotoolkit/openvino",
+    "stars": 13924,
+    "merged": 1,
+    "open": 2,
+    "prs": [
+      {
+        "title": "[Paddle FE] Fix adaptive pooling incorrectly treated as global pooling",
+        "url": "https://github.com/openvinotoolkit/openvino/pull/41231",
+        "state": "open",
+        "date": "2026-12-16"
+      },
+      {
+        "title": "[CPU] Don't fuse FakeQuantize into small int8 AvgPool without AVX-512",
+        "url": "https://github.com/openvinotoolkit/openvino/pull/41178",
+        "state": "open",
+        "date": "2026-12-15"
+      },
+      {
+        "title": "[CPU][GPU] Keep producer port in bool Convert decomposition",
+        "url": "https://github.com/openvinotoolkit/openvino/pull/41028",
+        "state": "merged",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
     "repo": "anefzaoui/egui",
     "url": "https://github.com/anefzaoui/egui",
     "stars": 2,
     "merged": 1,
-    "open": 0,
+    "open": 1,
     "prs": [
+      {
+        "title": "Windows, Direct3D 12: no black strip when a window grows",
+        "url": "https://github.com/anefzaoui/egui/pull/4",
+        "state": "open",
+        "date": "2026-12-24"
+      },
       {
         "title": "Draw at the window's new size when an immediate viewport resizes (#471)",
         "url": "https://github.com/anefzaoui/egui/pull/2",
@@ -161,7 +218,7 @@
   {
     "repo": "NousResearch/hermes-agent",
     "url": "https://github.com/NousResearch/hermes-agent",
-    "stars": 270333,
+    "stars": 275866,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -176,7 +233,7 @@
   {
     "repo": "localsend/localsend",
     "url": "https://github.com/localsend/localsend",
-    "stars": 103256,
+    "stars": 105979,
     "merged": 0,
     "open": 1,
     "prs": [
@@ -185,21 +242,6 @@
         "url": "https://github.com/localsend/localsend/pull/3660",
         "state": "open",
         "date": "2026-10-31"
-      }
-    ]
-  },
-  {
-    "repo": "ente/ente",
-    "url": "https://github.com/ente/ente",
-    "stars": 30990,
-    "merged": 0,
-    "open": 1,
-    "prs": [
-      {
-        "title": "[web][photos] Fix desktop export nesting a second Ente Photos folder",
-        "url": "https://github.com/ente/ente/pull/15341",
-        "state": "open",
-        "date": "2026-12-08"
       }
     ]
   }

@@ -17,19 +17,16 @@ export function solarLink() {
   return `<a class="solar" href="${site.links.solarSystem}" ${ext}>Explore my projects as a solar system<span aria-hidden="true"> ↗</span></a>`;
 }
 
-/** A heading whose letters can assemble one by one (see `.ch` in the styles). */
+/**
+ * A section heading. On wide screens its letters are wrapped so they can swell
+ * under the pointer (see ui/name.ts); it simply fades in. Only the hero name
+ * assembles letter by letter.
+ */
 export function heading(text: string, ctx: RenderContext) {
   const len = `style="--len:${text.length}"`;
   if (!ctx.rich) return `<h2 ${len}>${esc(text)}</h2>`;
-  let i = 0;
-  const words = text.split(' ').map((word) => {
-    const letters = [...word].map((ch) => {
-      const dx = (Math.random() * 2 - 1) * 1.1, dy = (Math.random() * 2 - 1) * 0.9, r = (Math.random() * 2 - 1) * 40;
-      return `<span class="ch" style="--i:${i++};--dx:${dx.toFixed(2)}em;--dy:${dy.toFixed(2)}em;--r:${r.toFixed(0)}deg">${esc(ch)}</span>`;
-    });
-    return `<span class="word">${letters.join('')}</span>`;
-  });
-  return `<h2 class="assemble" ${len} aria-label="${esc(text)}"><span aria-hidden="true">${words.join(' ')}</span></h2>`;
+  const words = text.split(' ').map((word) => `<span class="word">${[...word].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`);
+  return `<h2 class="fade" ${len} aria-label="${esc(text)}"><span aria-hidden="true">${words.join(' ')}</span></h2>`;
 }
 
 /** What a clip, chart or picture shows, in words. */
@@ -73,13 +70,17 @@ function media(m: Media, ctx: RenderContext) {
 
 /** The standard project section. On wide screens the clip lives in the 3D scene instead. */
 export function projectSection(p: Project, ctx: RenderContext) {
+  const compact = p.size === 'compact';
+  const facts = p.facts.length
+    ? `<dl class="facts">${p.facts.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl>`
+    : '';
+  const expandLabel = p.media.kind === 'video' ? 'Play full size' : 'View full size';
   const body = `<article class="col">
+      ${p.lead ? `<p class="lead-in">${esc(p.lead)}</p>` : ''}
       <p class="kicker"><span class="badge">${esc(p.badge)}</span><span class="meta">${esc(p.meta)}</span></p>
       ${heading(p.title, ctx)}
       <p class="summary">${esc(p.summary)}</p>
-      <dl class="facts">
-        ${p.facts.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd>${esc(l)}</dd></div>`).join('')}
-      </dl>
+      ${facts}
       ${ctx.rich ? `<p class="sr">On screen beside this text: ${esc(mediaText(p.media))}</p>` : media(p.media, ctx)}
       <details class="how">
         <summary>How it works</summary>
@@ -89,10 +90,12 @@ export function projectSection(p: Project, ctx: RenderContext) {
       <div class="actions">
         ${p.site ? `<a class="btn solid" href="${p.site}" ${ext}>Website</a>` : ''}
         <a class="btn" href="${p.repo}" ${ext}>${esc(p.linkLabel ?? 'View on GitHub')}</a>
-        <span class="tags">${p.tags.map(esc).join(', ')}</span>
+        ${ctx.rich ? `<button class="expand" type="button" data-expand="${p.id}">${expandLabel}</button>` : ''}
+        ${p.tags.length ? `<span class="tags">${p.tags.map(esc).join(', ')}</span>` : ''}
       </div>
     </article>`;
+  const cls = `sec project${compact ? ' compact' : ' flagship'}`;
   return ctx.rich
-    ? `<section class="sec project staged" id="${p.id}"><div class="pin">${body}</div></section>`
-    : `<section class="sec project" id="${p.id}">${body}</section>`;
+    ? `<section class="${cls} staged" id="${p.id}"><div class="pin">${body}</div></section>`
+    : `<section class="${cls}" id="${p.id}">${body}</section>`;
 }

@@ -14,6 +14,10 @@ export interface RunStage {
   sway: number;
   /** Size of the floating screen in world units, for screen stages. */
   screen?: { w: number; h: number; project: Project };
+  /** Where the stage starts, in screen heights below its section's top. */
+  at: number;
+  /** How much scrolling, in screen heights, it takes the stage to form. */
+  span: number;
 }
 
 export const mediaRatio = (p: Project): number => {
@@ -36,13 +40,16 @@ export function buildStages(sections: SectionDef[], rich: boolean): RunStage[] {
     // Sections without a set side alternate, so adding or removing one keeps the rhythm.
     const side = sec.look.side ?? (flip++ % 2 ? 'left' : 'right');
     const base = { section, side, bg: sec.look.bg, c1: sec.look.c1, c2: sec.look.c2 };
-    out.push({ ...base, id: sec.id, shape: sec.shape, sway: sec.look.sway });
+    out.push({ ...base, id: sec.id, shape: sec.shape, sway: sec.look.sway, at: 0, span: 0.55 });
     if (!rich || !sec.project) return;
     const r = mediaRatio(sec.project);
     let w = r >= 1 ? 4.0 : 3.3 * r;
     let h = w / r;
     if (h > 2.8 && r >= 1) { h = 2.8; w = h * r; }
-    out.push({ ...base, id: `${sec.id}-screen`, shape: { gen: frame(w, h) }, sway: 0.05, screen: { w, h, project: sec.project } });
+    // Screens form quickly, so each clip has a long stretch where it reads clearly.
+    // Compact projects are shorter sections, so their screen comes sooner.
+    const at = sec.project.size === 'compact' ? 0.4 : 0.6;
+    out.push({ ...base, id: `${sec.id}-screen`, shape: { gen: frame(w, h) }, sway: 0.05, screen: { w, h, project: sec.project }, at, span: 0.35 });
   });
   return out;
 }

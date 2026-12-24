@@ -1,6 +1,6 @@
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
+import { FLOW, DROP, TAU, full, onSphere, type Gen } from '../shapes/core';
 import { site } from '../site';
-import { contactLinks, esc, heading, solarLink } from './markup';
+import { contactLinks, esc, ext, heading, solarLink } from './markup';
 import type { SectionDef } from './types';
 
 // Bowl: the descent has converged
@@ -14,9 +14,10 @@ const bowl: Gen = (n, rnd, put) => {
     const a = t * TAU * 2.6;
     put(Math.cos(a) * r + (rnd() - 0.5) * 0.02, h(r) + 0.03, Math.sin(a) * r + (rnd() - 0.5) * 0.02, 1, FLOW, t * 2);
   }
+  // The ball from the hero: it drops in from above and settles at the bottom.
   for (let i = 0; i < n * 0.04; i++) {
     const [sx, sy, sz] = onSphere(rnd, 0.09);
-    put(sx, h(0) + 0.1 + sy, sz, 1);
+    put(sx, h(0) + 0.1 + sy, sz, 1, DROP);
   }
   const rings = 15, spokes = 30;
   for (;;) {
@@ -42,11 +43,27 @@ const section: SectionDef = {
     <div class="col">
       ${heading('Get in touch', ctx)}
       <p class="summary">I’m looking for an AI/ML or GenAI internship. Email is the fastest way to reach me.</p>
-      <a class="mail" href="mailto:${site.links.email}">${site.links.email}</a>
+      <p class="mail-row">
+        <a class="mail" href="mailto:${site.links.email}">${site.links.email}</a>
+        <button class="copy" type="button" data-copy="${site.links.email}">Copy</button>
+      </p>
       <div class="links">${contactLinks({ email: false })}</div>
       ${solarLink()}
-      <p class="fine">© 2026 ${esc(site.name)}</p>
+      <p class="fine">© 2026 ${esc(site.name)} · <a href="${site.links.source}" ${ext}>Source on GitHub</a></p>
     </div>
   </section>`,
+  mount: () => {
+    const btn = document.querySelector<HTMLButtonElement>('#contact .copy');
+    btn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Press Ctrl+C';
+        getSelection()?.selectAllChildren(btn.previousElementSibling!);
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 1800);
+    });
+  },
 };
 export default section;
