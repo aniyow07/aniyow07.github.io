@@ -146,8 +146,8 @@ export default defineProject({
   result:
     'Switching from BS-RoFormer to Mel-RoFormer after A/B listening tests cut split time by about 20% with no loss in quality.',
   tags: ['ONNX Runtime', 'CUDA', 'Source separation'],
-  repo: 'https://aniyow07.github.io/Sinter-site/',
-  linkLabel: 'Website',
+  repo: 'https://github.com/aniyow07/Sinter',
+  site: 'https://aniyow07.github.io/Sinter/',
   media: {
     kind: 'video',
     src: './media/sinter.mp4',
