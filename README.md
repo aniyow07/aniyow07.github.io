@@ -25,13 +25,14 @@ npm run build    # type-check, then build to dist/
 | `src/sections/open-source.ts` | Open source PRs: top 3 repos, the rest behind "See all" |
 | `src/contributions.json` | PR list saved at build time, shown until the live GitHub fetch returns |
 | `src/oss/core.ts`, `scripts/fetch-contributions.ts` | Open source rules and the build-time fetch |
-| `src/scene.ts`, `src/stages.ts` | The 3D scene and how sections map to its stages |
+| `src/scene/` | The 3D scene: `index.ts` runs it, `shaders.ts` holds the GLSL, `screens.ts` the floating project screens, `placement.ts` where each shape sits, `quality.ts` how it lightens itself on slow machines |
+| `src/stages.ts` | How sections map to the scene's stages |
 | `src/ui/*.ts` | Extras on wide screens: PR nodes, full-size clips, the name breaking into dots, the Halo demo |
+| `public/404.html` | Sends links to the old site's `/work/<id>/` and `/open-source/` pages to the matching section |
 
 Projects are `size: 'flagship'` (tall, big type: Archon, Sinter, AgentReel,
 LocalWM) or `size: 'compact'` (shorter, smaller type). Open source hides repos
 under 1,000 stars (`MIN_STARS` in `src/oss/core.ts`).
-| `public/404.html` | Sends links to the old site's `/work/<id>/` and `/open-source/` pages to the matching section |
 
 ## Open source data
 

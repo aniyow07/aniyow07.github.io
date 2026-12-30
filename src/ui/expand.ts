@@ -4,6 +4,7 @@
 import type Lenis from 'lenis';
 import type { SceneApi } from '../scene';
 import type { RunStage } from '../stages';
+import { isControl } from './pointer';
 
 const MS = 520;
 
@@ -25,7 +26,6 @@ export function initExpand(
     }
     return -1;
   };
-  const isControl = (t: EventTarget | null) => t instanceof Element && !!t.closest('a, button, input, summary, details, .col');
 
   window.addEventListener('pointermove', (e) => {
     if (open || e.pointerType === 'touch') return;

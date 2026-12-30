@@ -5,29 +5,39 @@ import './style.css';
 import Lenis from 'lenis';
 import { useScroller } from './ui/scroll';
 import { sections } from './sections';
-import { esc, ext } from './sections/markup';
+import { esc } from './sections/markup';
 import { buildStages } from './stages';
 import { createScene } from './scene';
+import { isSoftwareGL } from './scene/quality';
 import { makeScreens } from './ui/screens';
 import { initName } from './ui/name';
 import { initPRNodes } from './ui/prs';
 import { initExpand } from './ui/expand';
 import { initNameDust } from './ui/namedust';
 import { initHaloDemo } from './ui/halo-demo';
-import { prSpots } from './sections/open-source';
 
 // ---- What this device gets -------------------------------------------------
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = window.matchMedia('(pointer: fine)').matches;
 const phone = !fine || Math.min(window.innerWidth, window.innerHeight) < 700;
-const hasGL = (() => {
+// 'software' means WebGL is drawn on the CPU: graphics acceleration is off,
+// or there is no usable GPU driver.
+const gl = (() => {
   try {
-    return !!document.createElement('canvas').getContext('webgl2');
+    const g = document.createElement('canvas').getContext('webgl2');
+    if (!g) return 'none';
+    const kind = isSoftwareGL(g) ? 'software' : 'gpu';
+    g.getExtension('WEBGL_lose_context')?.loseContext(); // only a test; free it
+    return kind;
   } catch {
-    return false;
+    return 'none';
   }
 })();
+const hasGL = gl !== 'none';
+// Without a GPU the page itself is drawn on the CPU too, so its costliest
+// touches (the film grain, blurred backdrops) are left out (see .lowfx in the styles).
+document.documentElement.classList.toggle('lowfx', gl !== 'gpu');
 // The full treatment: clips on floating 3D screens, bloom, assembling titles.
 const rich = hasGL && !reduced && !phone;
 
@@ -55,7 +65,10 @@ for (const s of sections) s.mount?.();
 
 // ---- Scroll ----------------------------------------------------------------
 
-const lenis = fine && !reduced ? new Lenis({ autoRaf: false, anchors: true, lerp: 0.11 }) : null;
+// Smooth scrolling moves the page from the main thread, so it can only move
+// as often as frames are drawn. Without a GPU, frames are slow, and the
+// browser's own scrolling (which runs apart from them) feels smoother.
+const lenis = fine && !reduced && gl === 'gpu' ? new Lenis({ autoRaf: false, anchors: true, lerp: 0.11 }) : null;
 useScroller(lenis);
 
 const stages = buildStages(sections, rich);
@@ -122,7 +135,7 @@ async function start() {
   const result = await Promise.race([ready, timeout]);
   const screens = result ? result[1] : new Map();
 
-  const scene = hasGL ? createScene(canvas, { reduced, light: phone, stages, screens }) : null;
+  const scene = hasGL ? createScene(canvas, { reduced, light: phone, software: gl === 'software', stages, screens }) : null;
   if (!scene) document.body.classList.add('no-gl');
 
   window.addEventListener('resize', () => {
@@ -165,7 +178,7 @@ async function start() {
   // The extras that need the scene: only with the full treatment.
   if (scene && rich) {
     const oss = stages.findIndex((st) => st.id === 'open-source');
-    if (oss >= 0) initPRNodes(scene, oss, prSpots);
+    if (oss >= 0) initPRNodes(scene, oss);
     initExpand(scene, stages, screens, lenis);
   }
 }
@@ -174,7 +187,8 @@ start();
 // ---- Extras ----------------------------------------------------------------
 
 if (fine && !reduced) initName();
-if (rich) initNameDust();
+// The name breaking into dots redraws thousands of them a frame: GPU only.
+if (rich && gl === 'gpu') initNameDust();
 if (fine && !reduced) initHaloDemo();
 
 // Clips in the page itself (phones, reduced motion) play only while on screen.

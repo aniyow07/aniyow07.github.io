@@ -1,5 +1,5 @@
 import { defineProject } from '../project';
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../../shapes/core';
+import { FLOW, NEUTRAL, TAU, full, type Gen } from '../../shapes/core';
 
 // A strip of film unspooling in a spiral. Seven of its frames are lit, one
 // per agent, and light runs along the strip from the first to the last.

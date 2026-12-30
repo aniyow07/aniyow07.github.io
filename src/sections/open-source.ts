@@ -1,4 +1,4 @@
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
+import { REVEAL, NEUTRAL, full, onSphere, type Gen } from '../shapes/core';
 import snapshot from '../contributions.json';
 import { SEARCH_URL, group, parseSearch, rank, repoUrl, shown, signature, type PR, type RepoGroup } from '../oss/core';
 import { initToggle } from '../oss/toggle';
@@ -125,6 +125,13 @@ export function prSpots(): PRSpot[] {
   return out;
 }
 
+// Whoever needs to know when the live refresh swaps in a new list (the PR nodes).
+const listeners: (() => void)[] = [];
+/** Calls `fn` each time the live refresh changes which PRs are shown. */
+export function onPRsChange(fn: () => void) {
+  listeners.push(fn);
+}
+
 async function fetchLive(): Promise<RepoGroup[] | null> {
   const get = (url: string) => fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
   const res = await get(SEARCH_URL);
@@ -157,6 +164,7 @@ async function refresh() {
     if (!groups?.length) return;
     if (signature(shown(groups)) === signature(shown(current))) return;
     current = groups;
+    for (const fn of listeners) fn();
     // Keep the "see all" toggle as the visitor left it.
     const el = document.getElementById('oss-list')!;
     el.innerHTML = list(groups, el.querySelector('.oss-toggle')?.getAttribute('aria-expanded') === 'true');

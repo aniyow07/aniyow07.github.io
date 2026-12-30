@@ -1,5 +1,5 @@
 import { defineProject } from '../project';
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../../shapes/core';
+import { REVEAL, full, type Gen } from '../../shapes/core';
 
 // Image blocks: noise on the left, rebuilt left to right
 

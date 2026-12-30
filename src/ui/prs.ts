@@ -2,12 +2,13 @@
 // at one to see which, click to open it on GitHub. The list in the section
 // has the same links for keyboards and screen readers.
 import type { SceneApi } from '../scene';
-import type { PRSpot } from '../sections/open-source';
+import { onPRsChange, prSpots, type PRSpot } from '../sections/open-source';
 import { esc } from '../sections/markup';
+import { isControl } from './pointer';
 
 const PICK = 28, KEEP = 56; // px: how close picks a node, and how far before it lets go
 
-export function initPRNodes(scene: SceneApi, stage: number, spots: () => PRSpot[]) {
+export function initPRNodes(scene: SceneApi, stage: number) {
   const layer = document.createElement('div');
   layer.className = 'pr-nodes';
   layer.setAttribute('aria-hidden', 'true');
@@ -19,7 +20,7 @@ export function initPRNodes(scene: SceneApi, stage: number, spots: () => PRSpot[
   let active = -1;
   let px = -1e4, py = -1e4;
   const build = () => {
-    current = spots();
+    current = prSpots();
     layer.innerHTML = current
       .map((s) => `<span class="pr-node ${s.state}">
         <span class="pr-tip"><b>${esc(s.repo)}</b>${esc(s.title)}<i>${s.state === 'merged' ? 'Merged' : 'Open'}, click to open</i></span>
@@ -29,7 +30,8 @@ export function initPRNodes(scene: SceneApi, stage: number, spots: () => PRSpot[
     active = -1;
   };
   build();
-  let sig = JSON.stringify(current.map((s) => s.url));
+  // The live refresh can swap in a different list after the page loads.
+  onPRsChange(build);
 
   // The nodes drift with the shape, so they're found by distance rather than
   // by hovering an element: one stays picked until the pointer moves well away.
@@ -42,7 +44,6 @@ export function initPRNodes(scene: SceneApi, stage: number, spots: () => PRSpot[
       if (d(k) < best) { best = d(k); active = k; }
     });
   };
-  const isControl = (t: EventTarget | null) => t instanceof Element && !!t.closest('a, button, input, summary, details, .col');
 
   window.addEventListener('pointermove', (e) => {
     px = e.clientX;
@@ -54,12 +55,22 @@ export function initPRNodes(scene: SceneApi, stage: number, spots: () => PRSpot[
     window.open(current[active].url, '_blank', 'noopener');
   });
 
+  let wasShowing = false;
   const step = () => {
-    const nowSig = JSON.stringify(spots().map((s) => s.url));
-    if (nowSig !== sig) {
-      sig = nowSig;
-      build();
+    requestAnimationFrame(step);
+    // Only the Open source stage has nodes. Elsewhere, hide them once and skip the work.
+    if (!scene.showing(stage)) {
+      if (wasShowing) {
+        wasShowing = false;
+        where = [];
+        active = -1;
+        for (const n of nodes) n.classList.remove('live', 'show');
+        layer.classList.remove('on');
+        document.body.classList.remove('pr-over');
+      }
+      return;
     }
+    wasShowing = true;
     where = current.map((s) => scene.toScreen(stage, s.p));
     pick();
     let any = false;
@@ -78,7 +89,6 @@ export function initPRNodes(scene: SceneApi, stage: number, spots: () => PRSpot[
     });
     layer.classList.toggle('on', any);
     document.body.classList.toggle('pr-over', active >= 0);
-    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }

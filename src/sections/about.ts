@@ -1,4 +1,4 @@
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../shapes/core';
+import { FLOW, NEUTRAL, TAU, full, onSphere, type Gen } from '../shapes/core';
 import { site } from '../site';
 import { esc } from './markup';
 import type { SectionDef } from './types';

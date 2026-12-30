@@ -1,5 +1,5 @@
 import { defineProject } from '../project';
-import { FLOW, REVEAL, BALL, NEUTRAL, TAU, PATH_SAMPLES, full, onSphere, type Gen } from '../../shapes/core';
+import { FLOW, full, onSphere, type Gen } from '../../shapes/core';
 
 // Distillation: streams run from the teacher shell into the student
 

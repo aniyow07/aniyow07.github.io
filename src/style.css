@@ -92,6 +92,10 @@ a { color: inherit; }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.11'/%3E%3C/svg%3E"),
     radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.42) 100%);
 }
+/* Without a GPU (see main.ts) the page is drawn on the CPU, where blending
+   the film grain over the whole window each frame is slow. Keep the vignette. */
+.lowfx .veil { background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.42) 100%); }
+.lowfx .to-top { backdrop-filter: none; }
 
 main { position: relative; z-index: 2; }
 
